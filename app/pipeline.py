@@ -2,6 +2,7 @@
 from app.retrieval.retriever import retrieve
 from app.generation.generator import generate_response
 from app.generation.citation_validator import validate_citations
+from app.generation.evidence_verifier import verify_claims
 
 from app.storage.sqlite_store import DEFAULT_DB_PATH
 from app.vector_store.faiss_store import DEFAULT_INDEX_PATH
@@ -14,14 +15,14 @@ def answer_question(
     index_path=DEFAULT_INDEX_PATH,
 ):
     """
-    Retrieve relevant evidence, generate a grounded answer,
-    and validate its source and page citations.
+    Retrieve evidence, generate a grounded answer,
+    validate citations, and verify generated claims.
     """
 
     if not isinstance(query, str) or not query.strip():
         raise ValueError("Query must be a non-empty string.")
 
-    # 1. Retrieve relevant chunks
+    # 1. Retrieve relevant evidence
     chunks = retrieve(
         query,
         top_k=top_k,
@@ -29,13 +30,12 @@ def answer_question(
         index_path=index_path,
     )
 
-    # 2. Handle the case where no evidence is retrieved
+    # 2. Handle missing evidence
     if not chunks:
         answer = (
             "I could not find relevant evidence "
             "in the available documents."
         )
-
         sources = []
 
     else:
@@ -91,15 +91,22 @@ ANSWER:
             for chunk in chunks
         ]
 
-    # 7. Validate citations against retrieved chunks
+    # 7. Validate citation references
     citation_validation = validate_citations(
         answer,
         chunks,
     )
 
-    # 8. Return answer, sources, and citation validation
+    # 8. Verify generated claims against retrieved evidence
+    evidence_verification = verify_claims(
+        answer,
+        chunks,
+    )
+
+    # 9. Return the complete result
     return {
         "answer": answer,
         "sources": sources,
         "citation_validation": citation_validation,
+        "evidence_verification": evidence_verification,
     }

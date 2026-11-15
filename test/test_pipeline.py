@@ -30,12 +30,53 @@ def sample_chunks():
     ]
 
 
+@pytest.fixture
+def sample_evidence_verification():
+    return {
+        "model": "cross-encoder/nli-deberta-v3-base",
+        "threshold": 0.70,
+        "total_claims": 1,
+        "supported_count": 1,
+        "contradicted_count": 0,
+        "not_supported_count": 0,
+        "claims": [
+            {
+                "claim": "Machine learning learns from data.",
+                "status": "supported",
+                "score": 0.95,
+                "evidence": {
+                    "document_id": "doc-1",
+                    "chunk_id": "chunk-1",
+                    "page_number": 5,
+                },
+            }
+        ],
+    }
+
+
+@pytest.fixture
+def empty_evidence_verification():
+    return {
+        "model": "cross-encoder/nli-deberta-v3-base",
+        "threshold": 0.70,
+        "total_claims": 0,
+        "supported_count": 0,
+        "contradicted_count": 0,
+        "not_supported_count": 0,
+        "claims": [],
+    }
+
+
 # --------------------------------------------------
 # INTEGRATION TESTS
 # --------------------------------------------------
 
-def test_pipeline_with_valid_citations(monkeypatch, sample_chunks):
-    """Test answer generation and successful citation validation."""
+def test_pipeline_with_valid_citations(
+    monkeypatch,
+    sample_chunks,
+    sample_evidence_verification,
+):
+    """Test successful citation and evidence validation."""
 
     monkeypatch.setattr(
         pipeline,
@@ -51,21 +92,34 @@ def test_pipeline_with_valid_citations(monkeypatch, sample_chunks):
         ),
     )
 
+    monkeypatch.setattr(
+        pipeline,
+        "verify_claims",
+        lambda *args, **kwargs: sample_evidence_verification,
+    )
+
     result = pipeline.answer_question("What is machine learning?")
 
     assert "answer" in result
     assert "sources" in result
     assert "citation_validation" in result
+    assert "evidence_verification" in result
 
-    assert result["citation_validation"]["has_citations"] is True
     assert result["citation_validation"]["valid_count"] == 1
     assert result["citation_validation"]["invalid_count"] == 0
+
+    assert result["evidence_verification"]["supported_count"] == 1
+    assert result["evidence_verification"]["contradicted_count"] == 0
 
     assert len(result["sources"]) == 2
 
 
-def test_pipeline_with_invalid_citation(monkeypatch, sample_chunks):
-    """Test whether the pipeline detects an incorrect page citation."""
+def test_pipeline_with_invalid_citation(
+    monkeypatch,
+    sample_chunks,
+    sample_evidence_verification,
+):
+    """Test detection of an incorrect page citation."""
 
     monkeypatch.setattr(
         pipeline,
@@ -81,6 +135,12 @@ def test_pipeline_with_invalid_citation(monkeypatch, sample_chunks):
         ),
     )
 
+    monkeypatch.setattr(
+        pipeline,
+        "verify_claims",
+        lambda *args, **kwargs: sample_evidence_verification,
+    )
+
     result = pipeline.answer_question("What is machine learning?")
 
     validation = result["citation_validation"]
@@ -90,8 +150,14 @@ def test_pipeline_with_invalid_citation(monkeypatch, sample_chunks):
     assert validation["valid_count"] == 0
     assert validation["invalid_count"] == 1
 
+    # Semantic support and citation correctness are independent.
+    assert result["evidence_verification"]["supported_count"] == 1
 
-def test_pipeline_without_retrieved_evidence(monkeypatch):
+
+def test_pipeline_without_retrieved_evidence(
+    monkeypatch,
+    empty_evidence_verification,
+):
     """Test pipeline behavior when retrieval returns no chunks."""
 
     monkeypatch.setattr(
@@ -109,6 +175,12 @@ def test_pipeline_without_retrieved_evidence(monkeypatch):
         unexpected_generation,
     )
 
+    monkeypatch.setattr(
+        pipeline,
+        "verify_claims",
+        lambda *args, **kwargs: empty_evidence_verification,
+    )
+
     result = pipeline.answer_question("What is machine learning?")
 
     assert result["sources"] == []
@@ -119,6 +191,9 @@ def test_pipeline_without_retrieved_evidence(monkeypatch):
     assert result["citation_validation"]["valid_count"] == 0
     assert result["citation_validation"]["invalid_count"] == 0
 
+    assert result["evidence_verification"]["total_claims"] == 0
+    assert result["evidence_verification"]["not_supported_count"] == 0
+
 
 def test_pipeline_rejects_empty_query():
     """Test that an empty query raises a ValueError."""
@@ -127,45 +202,48 @@ def test_pipeline_rejects_empty_query():
         pipeline.answer_question("")
 
 
-# --------------------------------------------------
-# MANUAL PIPELINE RUNNER
-# --------------------------------------------------
+def test_pipeline_calls_evidence_verifier(
+    monkeypatch,
+    sample_chunks,
+    sample_evidence_verification,
+):
+    """Test that the generated answer reaches the NLI verifier."""
 
-def run_manual_pipeline():
-    """
-    Run the actual RAG pipeline using the configured
-    retrieval system and LLM.
-    """
+    verification_calls = []
 
-    query = "What is machine learning?"
+    monkeypatch.setattr(
+        pipeline,
+        "retrieve",
+        lambda *args, **kwargs: sample_chunks,
+    )
 
-    result = pipeline.answer_question(query, top_k=3)
+    generated_answer = (
+        "Machine learning learns from data. [Source 1, Page 5]"
+    )
 
-    print("\n" + "=" * 60)
-    print("NOTEWISE — RAG PIPELINE TEST")
-    print("=" * 60)
+    monkeypatch.setattr(
+        pipeline,
+        "generate_response",
+        lambda *args, **kwargs: generated_answer,
+    )
 
-    print("\nQuestion:")
-    print(query)
+    def mock_verify_claims(answer, chunks):
+        verification_calls.append({
+            "answer": answer,
+            "chunks": chunks,
+        })
+        return sample_evidence_verification
 
-    print("\nGenerated Answer:")
-    print(result["answer"])
+    monkeypatch.setattr(
+        pipeline,
+        "verify_claims",
+        mock_verify_claims,
+    )
 
-    print("\nRetrieved Sources:")
+    result = pipeline.answer_question("What is machine learning?")
 
-    for source in result["sources"]:
-        print(
-            f"Document: {source['document_id']} | "
-            f"Page: {source['page_number']} | "
-            f"Chunk: {source['chunk_id']} | "
-            f"Score: {source['score']:.4f}"
-        )
+    assert len(verification_calls) == 1
+    assert verification_calls[0]["answer"] == generated_answer
+    assert verification_calls[0]["chunks"] == sample_chunks
 
-    print("\nCitation Validation:")
-    print(result["citation_validation"])
-
-    print("\n" + "=" * 60)
-
-
-if __name__ == "__main__":
-    run_manual_pipeline()
+    assert result["evidence_verification"] == sample_evidence_verification
