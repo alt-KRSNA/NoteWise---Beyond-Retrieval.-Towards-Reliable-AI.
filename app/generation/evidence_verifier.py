@@ -2,7 +2,10 @@
 import re
 
 import torch
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
+from transformers import (
+    AutoTokenizer,
+    AutoModelForSequenceClassification,
+)
 
 
 MODEL_NAME = "cross-encoder/nli-deberta-v3-base"
@@ -12,6 +15,17 @@ DEFAULT_THRESHOLD = 0.70
 _model = None
 _tokenizer = None
 _device = None
+
+
+# Matches single or grouped citations inside square brackets.
+# Examples:
+# [Source 1, Page 36]
+# [Source 1, Page 36; Source 2, Page 10]
+CITATION_GROUP_PATTERN = re.compile(
+    r"\[\s*Source\s+\d+\s*,\s*Page\s+\d+"
+    r"(?:\s*;\s*Source\s+\d+\s*,\s*Page\s+\d+)*\s*\]",
+    re.IGNORECASE,
+)
 
 
 def load_nli_model():
@@ -36,15 +50,21 @@ def load_nli_model():
         _model.to(_device)
         _model.eval()
 
-        # Ensure the model exposes meaningful class labels.
-        labels = _model.config.id2label.values()
+        labels = {
+            str(label).lower()
+            for label in _model.config.id2label.values()
+        }
 
-        if not any(
-            label.lower() in {"entailment", "contradiction", "neutral"}
-            for label in labels
-        ):
+        expected_labels = {
+            "entailment",
+            "contradiction",
+            "neutral",
+        }
+
+        if not expected_labels.issubset(labels):
             raise RuntimeError(
-                "The NLI model does not expose the expected class labels."
+                f"NLI model labels are incomplete. "
+                f"Expected {expected_labels}, got {labels}."
             )
 
     return _model, _tokenizer, _device
@@ -53,9 +73,14 @@ def load_nli_model():
 def predict_nli(premise, hypothesis):
     """
     Compare evidence (premise) with a generated claim (hypothesis).
-
     Returns the predicted NLI label and its score.
     """
+
+    if not isinstance(premise, str) or not premise.strip():
+        raise ValueError("Premise must be a non-empty string.")
+
+    if not isinstance(hypothesis, str) or not hypothesis.strip():
+        raise ValueError("Hypothesis must be a non-empty string.")
 
     model, tokenizer, device = load_nli_model()
 
@@ -93,19 +118,19 @@ def split_into_claims(answer):
     """
     Split a generated answer into individual sentences.
 
+    Citation references are removed before claim extraction.
     This is a simple baseline sentence splitter.
     """
 
     if not isinstance(answer, str) or not answer.strip():
         raise ValueError("Answer must be a non-empty string.")
 
-    # Remove citation references before verification.
-    answer = re.sub(
-        r"\[Source\s+\d+\s*,\s*Page\s+\d+\]",
-        "",
-        answer,
-        flags=re.IGNORECASE,
-    )
+    # Remove single or grouped citation references.
+    answer = CITATION_GROUP_PATTERN.sub("", answer)
+
+    # Normalize whitespace and punctuation.
+    answer = re.sub(r"\s+", " ", answer)
+    answer = re.sub(r"\s+([,.!?;:])", r"\1", answer)
 
     sentences = re.split(r"(?<=[.!?])\s+", answer.strip())
 
@@ -115,7 +140,11 @@ def split_into_claims(answer):
         sentence = sentence.strip()
 
         # Remove common bullet and numbering prefixes.
-        sentence = re.sub(r"^(?:[-*•]|\d+[.)])\s*", "", sentence)
+        sentence = re.sub(
+            r"^(?:[-*•]|\d+[.)])\s*",
+            "",
+            sentence,
+        )
 
         if sentence:
             claims.append(sentence)
@@ -153,7 +182,9 @@ def verify_claims(
         or isinstance(threshold, bool)
         or not 0 < threshold <= 1
     ):
-        raise ValueError("Threshold must be greater than 0 and at most 1.")
+        raise ValueError(
+            "Threshold must be greater than 0 and at most 1."
+        )
 
     claims = split_into_claims(answer)
 
@@ -163,6 +194,7 @@ def verify_claims(
 
         best_entailment = None
         best_contradiction = None
+        best_neutral = None
 
         # Compare the claim against every retrieved chunk.
         for chunk in retrieved_chunks:
@@ -197,6 +229,16 @@ def verify_claims(
                         "chunk": chunk,
                     }
 
+            elif label == "neutral":
+                if (
+                    best_neutral is None
+                    or score > best_neutral["score"]
+                ):
+                    best_neutral = {
+                        "score": score,
+                        "chunk": chunk,
+                    }
+
         # Decide the claim's verification status.
         if (
             best_entailment is not None
@@ -217,7 +259,11 @@ def verify_claims(
 
             candidates = [
                 item
-                for item in [best_entailment, best_contradiction]
+                for item in [
+                    best_entailment,
+                    best_contradiction,
+                    best_neutral,
+                ]
                 if item is not None
             ]
 
