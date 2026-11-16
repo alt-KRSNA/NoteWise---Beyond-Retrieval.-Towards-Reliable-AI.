@@ -1,0 +1,199 @@
+{
+    "dataset_size": 16,
+    "category_summary": {
+        "direct_support": {
+            "case_count": 7,
+            "mean_top1_score": 0.752886142049517,
+            "min_top1_score": 0.6848090887069702,
+            "max_top1_score": 0.8180580735206604,
+            "mean_top3_score": 0.7293670773506165,
+            "mean_score_gap": 0.04936284678322928
+        },
+        "no_support": {
+            "case_count": 6,
+            "mean_top1_score": 0.5534452895323435,
+            "min_top1_score": 0.4544646739959717,
+            "max_top1_score": 0.6645801067352295,
+            "mean_top3_score": 0.5454122705592049,
+            "mean_score_gap": 0.014672085642814636
+        },
+        "related_only": {
+            "case_count": 2,
+            "mean_top1_score": 0.6906205713748932,
+            "min_top1_score": 0.6809818148612976,
+            "max_top1_score": 0.7002593278884888,
+            "mean_top3_score": 0.6677401661872864,
+            "mean_score_gap": 0.05083632469177246
+        },
+        "partial_support": {
+            "case_count": 1,
+            "mean_top1_score": 0.6943651437759399,
+            "min_top1_score": 0.6943651437759399,
+            "max_top1_score": 0.6943651437759399,
+            "mean_top3_score": 0.679263194402059,
+            "mean_score_gap": 0.03358030319213867
+        }
+    },
+    "case_results": [
+        {
+            "case_id": 1,
+            "question": "What is machine learning?",
+            "label": "direct_support",
+            "top1_score": 0.807494580745697,
+            "mean_retrieval_score": 0.7666152914365133,
+            "top1_last_score_gap": 0.09936612844467163,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": 1
+        },
+        {
+            "case_id": 2,
+            "question": "How does deep learning work?",
+            "label": "direct_support",
+            "top1_score": 0.7798070907592773,
+            "mean_retrieval_score": 0.7457951108614603,
+            "top1_last_score_gap": 0.06110656261444092,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": 1
+        },
+        {
+            "case_id": 3,
+            "question": "What is predictive AI?",
+            "label": "direct_support",
+            "top1_score": 0.8180580735206604,
+            "mean_retrieval_score": 0.7845155994097391,
+            "top1_last_score_gap": 0.07248491048812866,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": 1
+        },
+        {
+            "case_id": 4,
+            "question": "How can AI detect fraudulent transactions?",
+            "label": "direct_support",
+            "top1_score": 0.6866233348846436,
+            "mean_retrieval_score": 0.6786709030469259,
+            "top1_last_score_gap": 0.023816704750061035,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": 2
+        },
+        {
+            "case_id": 5,
+            "question": "What is generative AI?",
+            "label": "direct_support",
+            "top1_score": 0.8011919856071472,
+            "mean_retrieval_score": 0.7937700947125753,
+            "top1_last_score_gap": 0.011275827884674072,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": 1
+        },
+        {
+            "case_id": 6,
+            "question": "Who founded OpenAI?",
+            "label": "no_support",
+            "top1_score": 0.6645801067352295,
+            "mean_retrieval_score": 0.6586834788322449,
+            "top1_last_score_gap": 0.010466933250427246,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": null
+        },
+        {
+            "case_id": 7,
+            "question": "What is the difference between supervised and unsupervised learning?",
+            "label": "direct_support",
+            "top1_score": 0.6848090887069702,
+            "mean_retrieval_score": 0.6658793489138285,
+            "top1_last_score_gap": 0.03560471534729004,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": 1
+        },
+        {
+            "case_id": 8,
+            "question": "How does reinforcement learning use rewards?",
+            "label": "direct_support",
+            "top1_score": 0.6922188401222229,
+            "mean_retrieval_score": 0.6703231930732727,
+            "top1_last_score_gap": 0.04188507795333862,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": 1
+        },
+        {
+            "case_id": 9,
+            "question": "What is backpropagation in neural networks?",
+            "label": "related_only",
+            "top1_score": 0.6809818148612976,
+            "mean_retrieval_score": 0.669258177280426,
+            "top1_last_score_gap": 0.02806764841079712,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": null
+        },
+        {
+            "case_id": 10,
+            "question": "What architecture does GPT-4 use?",
+            "label": "related_only",
+            "top1_score": 0.7002593278884888,
+            "mean_retrieval_score": 0.6662221550941467,
+            "top1_last_score_gap": 0.0736050009727478,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": null
+        },
+        {
+            "case_id": 11,
+            "question": "What is the capital of France?",
+            "label": "no_support",
+            "top1_score": 0.4544646739959717,
+            "mean_retrieval_score": 0.45295746127764386,
+            "top1_last_score_gap": 0.00226476788520813,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": null
+        },
+        {
+            "case_id": 12,
+            "question": "How does photosynthesis work?",
+            "label": "no_support",
+            "top1_score": 0.5328736901283264,
+            "mean_retrieval_score": 0.5244828661282858,
+            "top1_last_score_gap": 0.0161745548248291,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": null
+        },
+        {
+            "case_id": 13,
+            "question": "Who invented the telephone?",
+            "label": "no_support",
+            "top1_score": 0.5526394844055176,
+            "mean_retrieval_score": 0.5460759600003561,
+            "top1_last_score_gap": 0.017670512199401855,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": null
+        },
+        {
+            "case_id": 14,
+            "question": "What causes earthquakes?",
+            "label": "no_support",
+            "top1_score": 0.523909866809845,
+            "mean_retrieval_score": 0.5160211523373922,
+            "top1_last_score_gap": 0.013142526149749756,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": null
+        },
+        {
+            "case_id": 15,
+            "question": "How does the human digestive system work?",
+            "label": "no_support",
+            "top1_score": 0.5922039151191711,
+            "mean_retrieval_score": 0.574252704779307,
+            "top1_last_score_gap": 0.02831321954727173,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": null
+        },
+        {
+            "case_id": 16,
+            "question": "How do supervised learning and unsupervised learning differ, and what are the advantages and disadvantages of each?",
+            "label": "partial_support",
+            "top1_score": 0.6943651437759399,
+            "mean_retrieval_score": 0.679263194402059,
+            "top1_last_score_gap": 0.03358030319213867,
+            "retrieved_chunk_count": 3,
+            "first_supporting_rank": 1
+        }
+    ]
+}
