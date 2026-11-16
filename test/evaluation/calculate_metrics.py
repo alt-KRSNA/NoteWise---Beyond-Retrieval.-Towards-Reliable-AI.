@@ -9,7 +9,9 @@ RESULTS_PATH = BASE_DIR / "evidence_evaluation_results.json"
 
 
 def compute_metrics(annotations, results):
-    total = len(results["results"])
+    evaluation_cases = results["results"]
+
+    total = len(evaluation_cases)
 
     if total == 0:
         raise ValueError("Evaluation dataset cannot be empty.")
@@ -20,23 +22,47 @@ def compute_metrics(annotations, results):
 
     label_counts = {
         "direct_support": 0,
+        "partial_support": 0,
         "related_only": 0,
         "no_support": 0,
     }
 
-    for case in results["results"]:
+    for case in evaluation_cases:
         case_id = str(case["case_id"])
 
-        rank = annotations[case_id]["first_supporting_rank"]
-        label = annotations[case_id]["label"]
+        if case_id not in annotations:
+            raise ValueError(
+                f"Missing annotation for case {case_id}."
+            )
 
-        # Count evidence categories
+        annotation = annotations[case_id]
+
+        rank = annotation["first_supporting_rank"]
+        label = annotation["label"]
+
         if label not in label_counts:
             raise ValueError(f"Unknown evidence label: {label}")
 
+        if label != case["expected_label"]:
+            raise ValueError(
+                f"Label mismatch for case {case_id}: "
+                f"dataset={case['expected_label']}, "
+                f"annotation={label}."
+            )
+
         label_counts[label] += 1
 
-        # Calculate retrieval metrics
+        if rank is not None:
+            if not isinstance(rank, int) or isinstance(rank, bool):
+                raise ValueError(
+                    f"Invalid supporting rank for case {case_id}."
+                )
+
+            if rank < 1:
+                raise ValueError(
+                    f"Supporting rank must be positive for case {case_id}."
+                )
+
         if rank is not None and rank <= 1:
             top1_hits += 1
 
@@ -49,8 +75,8 @@ def compute_metrics(annotations, results):
 
     return {
         "total": total,
-        "top1_support_rate": top1_hits / total,
-        "top3_support_rate": top3_hits / total,
+        "top1_relevant_retrieval_rate": top1_hits / total,
+        "top3_relevant_retrieval_rate": top3_hits / total,
         "mrr_at_3": sum(reciprocal_ranks) / total,
         "label_counts": label_counts,
     }
@@ -65,14 +91,20 @@ def calculate_metrics():
 
     metrics = compute_metrics(annotations, results)
 
-    print("\n" + "=" * 55)
+    print("\n" + "=" * 60)
     print("NOTEWISE — RETRIEVAL EVALUATION")
-    print("=" * 55)
+    print("=" * 60)
 
-    print(f"Total questions:       {metrics['total']}")
-    print(f"Top-1 support rate:    {metrics['top1_support_rate']:.2%}")
-    print(f"Top-3 support rate:    {metrics['top3_support_rate']:.2%}")
-    print(f"MRR@3:                 {metrics['mrr_at_3']:.4f}")
+    print(f"Total questions:              {metrics['total']}")
+    print(
+        f"Top-1 relevant retrieval:     "
+        f"{metrics['top1_relevant_retrieval_rate']:.2%}"
+    )
+    print(
+        f"Top-3 relevant retrieval:     "
+        f"{metrics['top3_relevant_retrieval_rate']:.2%}"
+    )
+    print(f"MRR@3:                        {metrics['mrr_at_3']:.4f}")
 
     print("\nEvidence category distribution:")
 
@@ -80,7 +112,7 @@ def calculate_metrics():
         percentage = count / metrics["total"]
         print(f"{label:<18} {count:>2} ({percentage:.2%})")
 
-    print("=" * 55)
+    print("=" * 60)
 
 
 if __name__ == "__main__":

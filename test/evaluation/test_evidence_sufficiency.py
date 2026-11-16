@@ -3,10 +3,10 @@
 Initial evaluation dataset for NoteWise evidence sufficiency.
 
 Labels:
-- direct_support
-- partial_support
-- related_only
-- no_support
+- direct_support: Retrieved evidence answers the requested question.
+- partial_support: Retrieved evidence answers some, but not all, requested parts.
+- related_only: Retrieved evidence is related to the topic but does not answer the question.
+- no_support: Retrieved evidence does not contain relevant information.
 """
 
 EVALUATION_CASES = [
@@ -48,7 +48,7 @@ EVALUATION_CASES = [
     },
     {
         "question": "What architecture does GPT-4 use?",
-        "expected_label": "no_support",
+        "expected_label": "related_only",
     },
     {
         "question": "What is the capital of France?",
@@ -69,5 +69,12 @@ EVALUATION_CASES = [
     {
         "question": "How does the human digestive system work?",
         "expected_label": "no_support",
+    },
+    {
+        "question": (
+            "How do supervised learning and unsupervised learning differ, "
+            "and what are the advantages and disadvantages of each?"
+        ),
+        "expected_label": "partial_support",
     },
 ]
