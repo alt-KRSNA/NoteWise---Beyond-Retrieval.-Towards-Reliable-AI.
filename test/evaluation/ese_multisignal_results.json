@@ -1,0 +1,342 @@
+{
+    "experiment": "multi_signal_feature_analysis",
+    "dataset_size": 16,
+    "positive_class": "direct_support",
+    "negative_classes": [
+        "partial_support",
+        "related_only",
+        "no_support"
+    ],
+    "feature_names": [
+        "top1_similarity",
+        "mean_retrieval_score",
+        "top1_last_score_gap",
+        "top1_top2_score_gap",
+        "retrieval_score_std"
+    ],
+    "category_feature_summary": {
+        "direct_support": {
+            "case_count": 7,
+            "feature_means": {
+                "top1_similarity": 0.752886142049517,
+                "mean_retrieval_score": 0.7293670773506165,
+                "top1_last_score_gap": 0.04936284678322928,
+                "top1_top2_score_gap": 0.021194347313472202,
+                "retrieval_score_std": 0.020847846054238974
+            }
+        },
+        "no_support": {
+            "case_count": 6,
+            "feature_means": {
+                "top1_similarity": 0.5534452895323435,
+                "mean_retrieval_score": 0.5454122705592049,
+                "top1_last_score_gap": 0.014672085642814636,
+                "top1_top2_score_gap": 0.009426971276601156,
+                "retrieval_score_std": 0.006396376799184861
+            }
+        },
+        "related_only": {
+            "case_count": 2,
+            "feature_means": {
+                "top1_similarity": 0.6906205713748932,
+                "mean_retrieval_score": 0.6677401661872864,
+                "top1_last_score_gap": 0.05083632469177246,
+                "top1_top2_score_gap": 0.017804890871047974,
+                "retrieval_score_std": 0.02110888161356872
+            }
+        },
+        "partial_support": {
+            "case_count": 1,
+            "feature_means": {
+                "top1_similarity": 0.6943651437759399,
+                "mean_retrieval_score": 0.679263194402059,
+                "top1_last_score_gap": 0.03358030319213867,
+                "top1_top2_score_gap": 0.011725544929504395,
+                "retrieval_score_std": 0.01391544156319385
+            }
+        }
+    },
+    "feature_threshold_results": [
+        {
+            "feature": "top1_similarity",
+            "direction": "greater_equal",
+            "threshold": 0.6828954517841339,
+            "true_positive": 7,
+            "true_negative": 7,
+            "false_positive": 2,
+            "false_negative": 0,
+            "precision": 0.7777777777777778,
+            "recall": 1.0,
+            "f1": 0.8750000000000001,
+            "specificity": 0.7777777777777778,
+            "balanced_accuracy": 0.8888888888888888
+        },
+        {
+            "feature": "mean_retrieval_score",
+            "direction": "greater_equal",
+            "threshold": 0.6697906851768494,
+            "true_positive": 6,
+            "true_negative": 8,
+            "false_positive": 1,
+            "false_negative": 1,
+            "precision": 0.8571428571428571,
+            "recall": 0.8571428571428571,
+            "f1": 0.8571428571428571,
+            "specificity": 0.8888888888888888,
+            "balanced_accuracy": 0.873015873015873
+        },
+        {
+            "feature": "top1_last_score_gap",
+            "direction": "greater_equal",
+            "threshold": 0.034592509269714355,
+            "true_positive": 5,
+            "true_negative": 8,
+            "false_positive": 1,
+            "false_negative": 2,
+            "precision": 0.8333333333333334,
+            "recall": 0.7142857142857143,
+            "f1": 0.7692307692307692,
+            "specificity": 0.8888888888888888,
+            "balanced_accuracy": 0.8015873015873016
+        },
+        {
+            "feature": "retrieval_score_std",
+            "direction": "greater_equal",
+            "threshold": 0.014269092176787547,
+            "true_positive": 5,
+            "true_negative": 8,
+            "false_positive": 1,
+            "false_negative": 2,
+            "precision": 0.8333333333333334,
+            "recall": 0.7142857142857143,
+            "f1": 0.7692307692307692,
+            "specificity": 0.8888888888888888,
+            "balanced_accuracy": 0.8015873015873016
+        },
+        {
+            "feature": "top1_top2_score_gap",
+            "direction": "greater_equal",
+            "threshold": 0.010756731033325195,
+            "true_positive": 6,
+            "true_negative": 6,
+            "false_positive": 3,
+            "false_negative": 1,
+            "precision": 0.6666666666666666,
+            "recall": 0.8571428571428571,
+            "f1": 0.75,
+            "specificity": 0.6666666666666666,
+            "balanced_accuracy": 0.7619047619047619
+        }
+    ],
+    "case_results": [
+        {
+            "case_id": 1,
+            "question": "What is machine learning?",
+            "label": "direct_support",
+            "actual_positive": true,
+            "features": {
+                "top1_similarity": 0.807494580745697,
+                "mean_retrieval_score": 0.7666152914365133,
+                "top1_last_score_gap": 0.09936612844467163,
+                "top1_top2_score_gap": 0.02327173948287964,
+                "retrieval_score_std": 0.042433683387022324
+            }
+        },
+        {
+            "case_id": 2,
+            "question": "How does deep learning work?",
+            "label": "direct_support",
+            "actual_positive": true,
+            "features": {
+                "top1_similarity": 0.7798070907592773,
+                "mean_retrieval_score": 0.7457951108614603,
+                "top1_last_score_gap": 0.06110656261444092,
+                "top1_top2_score_gap": 0.04092937707901001,
+                "retrieval_score_std": 0.025421654633532808
+            }
+        },
+        {
+            "case_id": 3,
+            "question": "What is predictive AI?",
+            "label": "direct_support",
+            "actual_positive": true,
+            "features": {
+                "top1_similarity": 0.8180580735206604,
+                "mean_retrieval_score": 0.7845155994097391,
+                "top1_last_score_gap": 0.07248491048812866,
+                "top1_top2_score_gap": 0.02814251184463501,
+                "retrieval_score_std": 0.02983717207864481
+            }
+        },
+        {
+            "case_id": 4,
+            "question": "How can AI detect fraudulent transactions?",
+            "label": "direct_support",
+            "actual_positive": true,
+            "features": {
+                "top1_similarity": 0.6866233348846436,
+                "mean_retrieval_score": 0.6786709030469259,
+                "top1_last_score_gap": 0.023816704750061035,
+                "top1_top2_score_gap": 4.0590763092041016e-05,
+                "retrieval_score_std": 0.011217747194527523
+            }
+        },
+        {
+            "case_id": 5,
+            "question": "What is generative AI?",
+            "label": "direct_support",
+            "actual_positive": true,
+            "features": {
+                "top1_similarity": 0.8011919856071472,
+                "mean_retrieval_score": 0.7937700947125753,
+                "top1_last_score_gap": 0.011275827884674072,
+                "top1_top2_score_gap": 0.010989844799041748,
+                "retrieval_score_std": 0.005249367893344515
+            }
+        },
+        {
+            "case_id": 6,
+            "question": "Who founded OpenAI?",
+            "label": "no_support",
+            "actual_positive": false,
+            "features": {
+                "top1_similarity": 0.6645801067352295,
+                "mean_retrieval_score": 0.6586834788322449,
+                "top1_last_score_gap": 0.010466933250427246,
+                "top1_top2_score_gap": 0.007222950458526611,
+                "retrieval_score_std": 0.004374815924373615
+            }
+        },
+        {
+            "case_id": 7,
+            "question": "What is the difference between supervised and unsupervised learning?",
+            "label": "direct_support",
+            "actual_positive": true,
+            "features": {
+                "top1_similarity": 0.6848090887069702,
+                "mean_retrieval_score": 0.6658793489138285,
+                "top1_last_score_gap": 0.03560471534729004,
+                "top1_top2_score_gap": 0.02118450403213501,
+                "retrieval_score_std": 0.014622742790381246
+            }
+        },
+        {
+            "case_id": 8,
+            "question": "How does reinforcement learning use rewards?",
+            "label": "direct_support",
+            "actual_positive": true,
+            "features": {
+                "top1_similarity": 0.6922188401222229,
+                "mean_retrieval_score": 0.6703231930732727,
+                "top1_last_score_gap": 0.04188507795333862,
+                "top1_top2_score_gap": 0.023801863193511963,
+                "retrieval_score_std": 0.017152554402219595
+            }
+        },
+        {
+            "case_id": 9,
+            "question": "What is backpropagation in neural networks?",
+            "label": "related_only",
+            "actual_positive": false,
+            "features": {
+                "top1_similarity": 0.6809818148612976,
+                "mean_retrieval_score": 0.669258177280426,
+                "top1_last_score_gap": 0.02806764841079712,
+                "top1_top2_score_gap": 0.007103264331817627,
+                "retrieval_score_std": 0.011915231388114417
+            }
+        },
+        {
+            "case_id": 10,
+            "question": "What architecture does GPT-4 use?",
+            "label": "related_only",
+            "actual_positive": false,
+            "features": {
+                "top1_similarity": 0.7002593278884888,
+                "mean_retrieval_score": 0.6662221550941467,
+                "top1_last_score_gap": 0.0736050009727478,
+                "top1_top2_score_gap": 0.02850651741027832,
+                "retrieval_score_std": 0.030302531839023022
+            }
+        },
+        {
+            "case_id": 11,
+            "question": "What is the capital of France?",
+            "label": "no_support",
+            "actual_positive": false,
+            "features": {
+                "top1_similarity": 0.4544646739959717,
+                "mean_retrieval_score": 0.45295746127764386,
+                "top1_last_score_gap": 0.00226476788520813,
+                "top1_top2_score_gap": 0.0022568702697753906,
+                "retrieval_score_std": 0.0010657652107912195
+            }
+        },
+        {
+            "case_id": 12,
+            "question": "How does photosynthesis work?",
+            "label": "no_support",
+            "actual_positive": false,
+            "features": {
+                "top1_similarity": 0.5328736901283264,
+                "mean_retrieval_score": 0.5244828661282858,
+                "top1_last_score_gap": 0.0161745548248291,
+                "top1_top2_score_gap": 0.008997917175292969,
+                "retrieval_score_std": 0.006617173492155545
+            }
+        },
+        {
+            "case_id": 13,
+            "question": "Who invented the telephone?",
+            "label": "no_support",
+            "actual_positive": false,
+            "features": {
+                "top1_similarity": 0.5526394844055176,
+                "mean_retrieval_score": 0.5460759600003561,
+                "top1_last_score_gap": 0.017670512199401855,
+                "top1_top2_score_gap": 0.0020200610160827637,
+                "retrieval_score_std": 0.007897005551609498
+            }
+        },
+        {
+            "case_id": 14,
+            "question": "What causes earthquakes?",
+            "label": "no_support",
+            "actual_positive": false,
+            "features": {
+                "top1_similarity": 0.523909866809845,
+                "mean_retrieval_score": 0.5160211523373922,
+                "top1_last_score_gap": 0.013142526149749756,
+                "top1_top2_score_gap": 0.010523617267608643,
+                "retrieval_score_std": 0.005679702630370366
+            }
+        },
+        {
+            "case_id": 15,
+            "question": "How does the human digestive system work?",
+            "label": "no_support",
+            "actual_positive": false,
+            "features": {
+                "top1_similarity": 0.5922039151191711,
+                "mean_retrieval_score": 0.574252704779307,
+                "top1_last_score_gap": 0.02831321954727173,
+                "top1_top2_score_gap": 0.025540411472320557,
+                "retrieval_score_std": 0.012743797985808922
+            }
+        },
+        {
+            "case_id": 16,
+            "question": "How do supervised learning and unsupervised learning differ, and what are the advantages and disadvantages of each?",
+            "label": "partial_support",
+            "actual_positive": false,
+            "features": {
+                "top1_similarity": 0.6943651437759399,
+                "mean_retrieval_score": 0.679263194402059,
+                "top1_last_score_gap": 0.03358030319213867,
+                "top1_top2_score_gap": 0.011725544929504395,
+                "retrieval_score_std": 0.01391544156319385
+            }
+        }
+    ],
+    "warning": "Feature thresholds are selected and evaluated on the same 16 cases. Results are exploratory and must not be interpreted as independent performance."
+}
