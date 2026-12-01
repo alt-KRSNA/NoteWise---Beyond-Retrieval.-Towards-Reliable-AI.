@@ -1,4 +1,3 @@
-
 import re
 
 import torch
@@ -9,7 +8,6 @@ from transformers import (
 
 
 MODEL_NAME = "cross-encoder/nli-deberta-v3-base"
-
 DEFAULT_THRESHOLD = 0.70
 
 _model = None
@@ -30,8 +28,7 @@ CITATION_GROUP_PATTERN = re.compile(
 
 def load_nli_model():
     """
-    Load the NLI model only when semantic verification
-    is requested.
+    Load the NLI model only when semantic verification is requested.
     """
 
     global _model, _tokenizer, _device
@@ -70,10 +67,9 @@ def load_nli_model():
     return _model, _tokenizer, _device
 
 
-def predict_nli(premise, hypothesis):
+def _run_nli(premise, hypothesis):
     """
-    Compare evidence (premise) with a generated claim (hypothesis).
-    Returns the predicted NLI label and its score.
+    Run the NLI model and return probabilities for all three classes.
     """
 
     if not isinstance(premise, str) or not premise.strip():
@@ -102,16 +98,47 @@ def predict_nli(premise, hypothesis):
 
     probabilities = torch.softmax(outputs.logits, dim=-1)[0]
 
-    predicted_index = int(torch.argmax(probabilities).item())
+    scores = {}
 
-    label = model.config.id2label[predicted_index].lower()
+    for index, label in model.config.id2label.items():
+        label = str(label).lower()
 
-    score = float(probabilities[predicted_index].item())
+        if label not in {"entailment", "contradiction", "neutral"}:
+            raise RuntimeError(f"Unexpected NLI label: {label}")
 
-    if label not in {"entailment", "contradiction", "neutral"}:
-        raise RuntimeError(f"Unexpected NLI label: {label}")
+        scores[label] = float(probabilities[int(index)].item())
 
-    return label, score
+    if set(scores) != {"entailment", "contradiction", "neutral"}:
+        raise RuntimeError(
+            f"NLI model labels are incomplete or duplicated: {scores.keys()}"
+        )
+
+    return scores
+
+
+def predict_nli(premise, hypothesis):
+    """
+    Compare evidence (premise) with a generated claim (hypothesis).
+
+    Returns the predicted NLI label and the probability of that
+    winning class. Kept for compatibility with existing callers.
+    """
+
+    scores = _run_nli(premise, hypothesis)
+
+    label = max(scores, key=scores.get)
+    return label, scores[label]
+
+
+def predict_nli_probabilities(premise, hypothesis):
+    """
+    Return probabilities for entailment, contradiction and neutral.
+
+    Unlike predict_nli(), this preserves all class probabilities,
+    including probabilities for classes that did not win.
+    """
+
+    return _run_nli(premise, hypothesis)
 
 
 def split_into_claims(answer):
@@ -125,10 +152,8 @@ def split_into_claims(answer):
     if not isinstance(answer, str) or not answer.strip():
         raise ValueError("Answer must be a non-empty string.")
 
-    # Remove single or grouped citation references.
     answer = CITATION_GROUP_PATTERN.sub("", answer)
 
-    # Normalize whitespace and punctuation.
     answer = re.sub(r"\s+", " ", answer)
     answer = re.sub(r"\s+([,.!?;:])", r"\1", answer)
 
@@ -139,7 +164,6 @@ def split_into_claims(answer):
     for sentence in sentences:
         sentence = sentence.strip()
 
-        # Remove common bullet and numbering prefixes.
         sentence = re.sub(
             r"^(?:[-*•]|\d+[.)])\s*",
             "",
@@ -163,8 +187,8 @@ def verify_claims(
     Each claim is compared against every retrieved chunk.
 
     A claim is:
-    - supported if entailment score reaches the threshold
-    - contradicted if contradiction score reaches the threshold
+    - supported if its highest entailment probability reaches threshold
+    - contradicted if its highest contradiction probability reaches threshold
     - not_supported otherwise
 
     This is an experimental NLI baseline, not a guarantee
@@ -187,59 +211,55 @@ def verify_claims(
         )
 
     claims = split_into_claims(answer)
-
     results = []
 
     for claim in claims:
-
         best_entailment = None
         best_contradiction = None
         best_neutral = None
 
-        # Compare the claim against every retrieved chunk.
         for chunk in retrieved_chunks:
-
             evidence = chunk.get("text")
 
             if not isinstance(evidence, str) or not evidence.strip():
                 continue
 
-            label, score = predict_nli(
+            scores = predict_nli_probabilities(
                 premise=evidence,
                 hypothesis=claim,
             )
 
-            if label == "entailment":
-                if (
-                    best_entailment is None
-                    or score > best_entailment["score"]
-                ):
-                    best_entailment = {
-                        "score": score,
-                        "chunk": chunk,
-                    }
+            for label, score in scores.items():
+                if label == "entailment":
+                    if (
+                        best_entailment is None
+                        or score > best_entailment["score"]
+                    ):
+                        best_entailment = {
+                            "score": score,
+                            "chunk": chunk,
+                        }
 
-            elif label == "contradiction":
-                if (
-                    best_contradiction is None
-                    or score > best_contradiction["score"]
-                ):
-                    best_contradiction = {
-                        "score": score,
-                        "chunk": chunk,
-                    }
+                elif label == "contradiction":
+                    if (
+                        best_contradiction is None
+                        or score > best_contradiction["score"]
+                    ):
+                        best_contradiction = {
+                            "score": score,
+                            "chunk": chunk,
+                        }
 
-            elif label == "neutral":
-                if (
-                    best_neutral is None
-                    or score > best_neutral["score"]
-                ):
-                    best_neutral = {
-                        "score": score,
-                        "chunk": chunk,
-                    }
+                elif label == "neutral":
+                    if (
+                        best_neutral is None
+                        or score > best_neutral["score"]
+                    ):
+                        best_neutral = {
+                            "score": score,
+                            "chunk": chunk,
+                        }
 
-        # Decide the claim's verification status.
         if (
             best_entailment is not None
             and best_entailment["score"] >= threshold
@@ -259,11 +279,11 @@ def verify_claims(
 
             candidates = [
                 item
-                for item in [
+                for item in (
                     best_entailment,
                     best_contradiction,
                     best_neutral,
-                ]
+                )
                 if item is not None
             ]
 
