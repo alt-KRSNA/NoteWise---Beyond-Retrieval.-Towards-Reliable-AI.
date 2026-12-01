@@ -1,0 +1,867 @@
+{
+  "experiment": "proposition_based_nli_coverage",
+  "threshold": 0.7,
+  "evaluation_cases": 16,
+  "total_propositions": 28,
+  "confusion_matrix": {
+    "true_positive": 7,
+    "true_negative": 12,
+    "false_positive": 0,
+    "false_negative": 9
+  },
+  "metrics": {
+    "total": 28,
+    "accuracy": 0.6785714285714286,
+    "precision": 1.0,
+    "recall": 0.4375,
+    "f1": 0.6086956521739131,
+    "specificity": 1.0,
+    "balanced_accuracy": 0.71875
+  },
+  "cases": [
+    {
+      "case_id": "1",
+      "question": "What is machine learning?",
+      "total_propositions": 1,
+      "actual_supported": 1,
+      "predicted_supported": 0,
+      "propositions": [
+        {
+          "original_component": "Definition and purpose of machine learning",
+          "proposition": "Machine learning enables computer systems to learn patterns from data and use those patterns to make predictions or decisions without being explicitly programmed for every task.",
+          "expected_supported": true,
+          "predicted_supported": false,
+          "best_entailment_score": 0.0031939735636115074,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "117",
+            "page_number": 36
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.00011883001570822671,
+            "entailment": 0.0031939735636115074,
+            "neutral": 0.9966872334480286
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.99672532081604,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "32",
+            "page_number": 10
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "2",
+      "question": "How does deep learning work?",
+      "total_propositions": 2,
+      "actual_supported": 2,
+      "predicted_supported": 0,
+      "propositions": [
+        {
+          "original_component": "Use of artificial neural networks",
+          "proposition": "Deep learning uses artificial neural networks with multiple layers to learn representations from data.",
+          "expected_supported": true,
+          "predicted_supported": false,
+          "best_entailment_score": 0.0014915019273757935,
+          "best_entailment_evidence": {
+            "rank": 2,
+            "document_id": null,
+            "chunk_id": "117",
+            "page_number": 36
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0001244812156073749,
+            "entailment": 0.0014915019273757935,
+            "neutral": 0.9983839988708496
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.999221682548523,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "32",
+            "page_number": 10
+          }
+        },
+        {
+          "original_component": "Learning complex patterns from data",
+          "proposition": "Deep learning learns complex patterns and representations from data through multiple neural network layers.",
+          "expected_supported": true,
+          "predicted_supported": false,
+          "best_entailment_score": 0.001169638242572546,
+          "best_entailment_evidence": {
+            "rank": 2,
+            "document_id": null,
+            "chunk_id": "117",
+            "page_number": 36
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0001268039777642116,
+            "entailment": 0.001169638242572546,
+            "neutral": 0.9987035989761353
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9995504021644592,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "32",
+            "page_number": 10
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "3",
+      "question": "What is predictive AI?",
+      "total_propositions": 2,
+      "actual_supported": 2,
+      "predicted_supported": 2,
+      "propositions": [
+        {
+          "original_component": "Definition and purpose of predictive AI",
+          "proposition": "Predictive AI uses historical data and learned patterns to predict future outcomes or unknown events.",
+          "expected_supported": true,
+          "predicted_supported": true,
+          "best_entailment_score": 0.9903378486633301,
+          "best_entailment_evidence": {
+            "rank": 2,
+            "document_id": null,
+            "chunk_id": "74",
+            "page_number": 22
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 8.255947614088655e-05,
+            "entailment": 0.9903378486633301,
+            "neutral": 0.009579711593687534
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.997096061706543,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "76",
+            "page_number": 23
+          }
+        },
+        {
+          "original_component": "How predictive AI makes predictions",
+          "proposition": "Predictive AI generates predictions by analyzing data and identifying patterns or relationships.",
+          "expected_supported": true,
+          "predicted_supported": true,
+          "best_entailment_score": 0.9962030053138733,
+          "best_entailment_evidence": {
+            "rank": 2,
+            "document_id": null,
+            "chunk_id": "74",
+            "page_number": 22
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 5.174895341042429e-05,
+            "entailment": 0.9962030053138733,
+            "neutral": 0.0037452587857842445
+          },
+          "highest_nli_label": "entailment",
+          "highest_nli_score": 0.9962030053138733,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "74",
+            "page_number": 22
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "4",
+      "question": "How can AI detect fraudulent transactions?",
+      "total_propositions": 1,
+      "actual_supported": 1,
+      "predicted_supported": 0,
+      "propositions": [
+        {
+          "original_component": "How AI detects fraudulent transactions using deep learning",
+          "proposition": "AI can detect fraudulent transactions by using deep learning to identify suspicious patterns in transaction data.",
+          "expected_supported": true,
+          "predicted_supported": false,
+          "best_entailment_score": 0.030286962166428566,
+          "best_entailment_evidence": {
+            "rank": 2,
+            "document_id": null,
+            "chunk_id": "117",
+            "page_number": 36
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.00039020442636683583,
+            "entailment": 0.030286962166428566,
+            "neutral": 0.9693228602409363
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9990528225898743,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "125",
+            "page_number": 38
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "5",
+      "question": "What is generative AI?",
+      "total_propositions": 2,
+      "actual_supported": 2,
+      "predicted_supported": 1,
+      "propositions": [
+        {
+          "original_component": "Definition and purpose of generative AI",
+          "proposition": "Generative AI creates new content based on patterns learned from training data.",
+          "expected_supported": true,
+          "predicted_supported": false,
+          "best_entailment_score": 0.001467230380512774,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "118",
+            "page_number": 36
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0013659269316121936,
+            "entailment": 0.001467230380512774,
+            "neutral": 0.9971668124198914
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9996196031570435,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "119",
+            "page_number": 36
+          }
+        },
+        {
+          "original_component": "Examples of content generated by generative AI",
+          "proposition": "Generative AI can produce content such as text, images, audio, or other forms of media.",
+          "expected_supported": true,
+          "predicted_supported": true,
+          "best_entailment_score": 0.991080105304718,
+          "best_entailment_evidence": {
+            "rank": 3,
+            "document_id": null,
+            "chunk_id": "119",
+            "page_number": 36
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.00014442039537243545,
+            "entailment": 0.991080105304718,
+            "neutral": 0.008775481022894382
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9952111840248108,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "112",
+            "page_number": 34
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "6",
+      "question": "Who founded OpenAI?",
+      "total_propositions": 1,
+      "actual_supported": 0,
+      "predicted_supported": 0,
+      "propositions": [
+        {
+          "original_component": "Names of OpenAI's founders",
+          "proposition": "OpenAI was founded by Sam Altman, Elon Musk, Greg Brockman, Ilya Sutskever, John Schulman, and Wojciech Zaremba.",
+          "expected_supported": false,
+          "predicted_supported": false,
+          "best_entailment_score": 0.0006808165344409645,
+          "best_entailment_evidence": {
+            "rank": 3,
+            "document_id": null,
+            "chunk_id": "3",
+            "page_number": 2
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0009019357967190444,
+            "entailment": 0.0006808165344409645,
+            "neutral": 0.9984172582626343
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9984172582626343,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "3",
+            "page_number": 2
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "7",
+      "question": "What is the difference between supervised and unsupervised learning?",
+      "total_propositions": 3,
+      "actual_supported": 3,
+      "predicted_supported": 2,
+      "propositions": [
+        {
+          "original_component": "Definition of supervised learning",
+          "proposition": "Supervised learning trains models using labeled training data.",
+          "expected_supported": true,
+          "predicted_supported": false,
+          "best_entailment_score": 0.1504170149564743,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "35",
+            "page_number": 11
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0008321609348058701,
+            "entailment": 0.1504170149564743,
+            "neutral": 0.8487507700920105
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.998845100402832,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "32",
+            "page_number": 10
+          }
+        },
+        {
+          "original_component": "Definition of unsupervised learning",
+          "proposition": "Unsupervised learning discovers patterns or structures in data without labeled target outputs.",
+          "expected_supported": true,
+          "predicted_supported": true,
+          "best_entailment_score": 0.898040235042572,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "35",
+            "page_number": 11
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.00010901764471782371,
+            "entailment": 0.898040235042572,
+            "neutral": 0.10185075551271439
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9968022108078003,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "117",
+            "page_number": 36
+          }
+        },
+        {
+          "original_component": "Difference between supervised and unsupervised learning",
+          "proposition": "Supervised learning uses labeled data, whereas unsupervised learning works with unlabeled data to discover patterns.",
+          "expected_supported": true,
+          "predicted_supported": true,
+          "best_entailment_score": 0.8858779668807983,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "35",
+            "page_number": 11
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0002813961182255298,
+            "entailment": 0.8858779668807983,
+            "neutral": 0.11384057253599167
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9992073178291321,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "32",
+            "page_number": 10
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "8",
+      "question": "How does reinforcement learning use rewards?",
+      "total_propositions": 2,
+      "actual_supported": 2,
+      "predicted_supported": 1,
+      "propositions": [
+        {
+          "original_component": "How rewards and punishments guide learning",
+          "proposition": "Reinforcement learning uses rewards and penalties to guide an agent toward better actions.",
+          "expected_supported": true,
+          "predicted_supported": false,
+          "best_entailment_score": 0.01960005797445774,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "36",
+            "page_number": 11
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0003461626765783876,
+            "entailment": 0.01960005797445774,
+            "neutral": 0.9800538420677185
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.996087908744812,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "112",
+            "page_number": 34
+          }
+        },
+        {
+          "original_component": "Role of trial-and-error feedback",
+          "proposition": "Reinforcement learning involves trial-and-error interactions with an environment and feedback based on the actions taken.",
+          "expected_supported": true,
+          "predicted_supported": true,
+          "best_entailment_score": 0.9929285645484924,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "36",
+            "page_number": 11
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0001190130933537148,
+            "entailment": 0.9929285645484924,
+            "neutral": 0.0069524734281003475
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9969865679740906,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "35",
+            "page_number": 11
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "9",
+      "question": "What is backpropagation in neural networks?",
+      "total_propositions": 1,
+      "actual_supported": 0,
+      "predicted_supported": 0,
+      "propositions": [
+        {
+          "original_component": "Definition and mechanism of backpropagation",
+          "proposition": "Backpropagation calculates gradients of the loss function and propagates them backward through a neural network to update its parameters during training.",
+          "expected_supported": false,
+          "predicted_supported": false,
+          "best_entailment_score": 0.0008148715714924037,
+          "best_entailment_evidence": {
+            "rank": 2,
+            "document_id": null,
+            "chunk_id": "117",
+            "page_number": 36
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.00025638187071308494,
+            "entailment": 0.0008148715714924037,
+            "neutral": 0.9989287257194519
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9993799924850464,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "32",
+            "page_number": 10
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "10",
+      "question": "What architecture does GPT-4 use?",
+      "total_propositions": 1,
+      "actual_supported": 0,
+      "predicted_supported": 0,
+      "propositions": [
+        {
+          "original_component": "GPT-4 model architecture",
+          "proposition": "GPT-4 is based on a Transformer architecture.",
+          "expected_supported": false,
+          "predicted_supported": false,
+          "best_entailment_score": 0.0025188021827489138,
+          "best_entailment_evidence": {
+            "rank": 3,
+            "document_id": null,
+            "chunk_id": "61",
+            "page_number": 18
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0008094005170278251,
+            "entailment": 0.0025188021827489138,
+            "neutral": 0.9966717958450317
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9994053840637207,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "143",
+            "page_number": 43
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "16",
+      "question": "How do supervised learning and unsupervised learning differ, and what are the advantages and disadvantages of each?",
+      "total_propositions": 7,
+      "actual_supported": 3,
+      "predicted_supported": 1,
+      "propositions": [
+        {
+          "original_component": "Definition of supervised learning",
+          "proposition": "Supervised learning uses labeled examples to learn a mapping from inputs to target outputs.",
+          "expected_supported": true,
+          "predicted_supported": false,
+          "best_entailment_score": 0.0027842065319418907,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "35",
+            "page_number": 11
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0010218092938885093,
+            "entailment": 0.0027842065319418907,
+            "neutral": 0.9961940050125122
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9990248680114746,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "32",
+            "page_number": 10
+          }
+        },
+        {
+          "original_component": "Definition of unsupervised learning",
+          "proposition": "Unsupervised learning discovers patterns or structures in data without labeled target outputs.",
+          "expected_supported": true,
+          "predicted_supported": true,
+          "best_entailment_score": 0.898040235042572,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "35",
+            "page_number": 11
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.00010901764471782371,
+            "entailment": 0.898040235042572,
+            "neutral": 0.10185075551271439
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9968022108078003,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "117",
+            "page_number": 36
+          }
+        },
+        {
+          "original_component": "Difference between supervised and unsupervised learning",
+          "proposition": "Supervised learning learns from labeled data, whereas unsupervised learning discovers patterns in unlabeled data.",
+          "expected_supported": true,
+          "predicted_supported": false,
+          "best_entailment_score": 0.22512908279895782,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "35",
+            "page_number": 11
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0011016440112143755,
+            "entailment": 0.22512908279895782,
+            "neutral": 0.7737692594528198
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9991169571876526,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "32",
+            "page_number": 10
+          }
+        },
+        {
+          "original_component": "Advantages of supervised learning",
+          "proposition": "Supervised learning can benefit from labeled examples to learn tasks such as classification and regression.",
+          "expected_supported": false,
+          "predicted_supported": false,
+          "best_entailment_score": 0.0013551086885854602,
+          "best_entailment_evidence": {
+            "rank": 3,
+            "document_id": null,
+            "chunk_id": "117",
+            "page_number": 36
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.00019467735546641052,
+            "entailment": 0.0013551086885854602,
+            "neutral": 0.9984501600265503
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9985301494598389,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "32",
+            "page_number": 10
+          }
+        },
+        {
+          "original_component": "Disadvantages of supervised learning",
+          "proposition": "Supervised learning requires labeled data, which can be expensive or time-consuming to obtain.",
+          "expected_supported": false,
+          "predicted_supported": false,
+          "best_entailment_score": 0.0006405786843970418,
+          "best_entailment_evidence": {
+            "rank": 3,
+            "document_id": null,
+            "chunk_id": "117",
+            "page_number": 36
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.00020276567374821752,
+            "entailment": 0.0006405786843970418,
+            "neutral": 0.9991567134857178
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9995030164718628,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "32",
+            "page_number": 10
+          }
+        },
+        {
+          "original_component": "Advantages of unsupervised learning",
+          "proposition": "Unsupervised learning can discover hidden patterns, groupings, or structures in unlabeled data.",
+          "expected_supported": false,
+          "predicted_supported": false,
+          "best_entailment_score": 0.014574739150702953,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "35",
+            "page_number": 11
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0007522022933699191,
+            "entailment": 0.014574739150702953,
+            "neutral": 0.9846730828285217
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9974660873413086,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "117",
+            "page_number": 36
+          }
+        },
+        {
+          "original_component": "Disadvantages of unsupervised learning",
+          "proposition": "Unsupervised learning can be difficult to evaluate because the discovered patterns may not have clearly defined target labels.",
+          "expected_supported": false,
+          "predicted_supported": false,
+          "best_entailment_score": 0.0005468710442073643,
+          "best_entailment_evidence": {
+            "rank": 3,
+            "document_id": null,
+            "chunk_id": "117",
+            "page_number": 36
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.00023793232685420662,
+            "entailment": 0.0005468710442073643,
+            "neutral": 0.9992151260375977
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9996114373207092,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "32",
+            "page_number": 10
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "11",
+      "question": "What is the capital of France?",
+      "total_propositions": 1,
+      "actual_supported": 0,
+      "predicted_supported": 0,
+      "propositions": [
+        {
+          "original_component": "Capital city of France",
+          "proposition": "Paris is the capital city of France.",
+          "expected_supported": false,
+          "predicted_supported": false,
+          "best_entailment_score": 0.011847926303744316,
+          "best_entailment_evidence": {
+            "rank": 3,
+            "document_id": null,
+            "chunk_id": "40",
+            "page_number": 12
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0024020543787628412,
+            "entailment": 0.011847926303744316,
+            "neutral": 0.9857499599456787
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9944638609886169,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "87",
+            "page_number": 27
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "12",
+      "question": "How does photosynthesis work?",
+      "total_propositions": 1,
+      "actual_supported": 0,
+      "predicted_supported": 0,
+      "propositions": [
+        {
+          "original_component": "Process of photosynthesis",
+          "proposition": "Photosynthesis is the process by which plants use light energy to convert carbon dioxide and water into sugars, releasing oxygen.",
+          "expected_supported": false,
+          "predicted_supported": false,
+          "best_entailment_score": 0.005041208583861589,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "37",
+            "page_number": 12
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.00012839422561228275,
+            "entailment": 0.005041208583861589,
+            "neutral": 0.9948304295539856
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9994953870773315,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "41",
+            "page_number": 13
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "13",
+      "question": "Who invented the telephone?",
+      "total_propositions": 1,
+      "actual_supported": 0,
+      "predicted_supported": 0,
+      "propositions": [
+        {
+          "original_component": "Identity of the inventor of the telephone",
+          "proposition": "Alexander Graham Bell is credited with inventing the telephone.",
+          "expected_supported": false,
+          "predicted_supported": false,
+          "best_entailment_score": 0.01649424619972706,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "85",
+            "page_number": 26
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.06953740864992142,
+            "entailment": 0.01649424619972706,
+            "neutral": 0.9139683246612549
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9994182586669922,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "53",
+            "page_number": 16
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "14",
+      "question": "What causes earthquakes?",
+      "total_propositions": 1,
+      "actual_supported": 0,
+      "predicted_supported": 0,
+      "propositions": [
+        {
+          "original_component": "Causes of earthquakes",
+          "proposition": "Earthquakes occur due to the sudden release of energy when rocks break or slip along faults in the Earth's crust.",
+          "expected_supported": false,
+          "predicted_supported": false,
+          "best_entailment_score": 0.0011711292900145054,
+          "best_entailment_evidence": {
+            "rank": 1,
+            "document_id": null,
+            "chunk_id": "10",
+            "page_number": 4
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.00030202395282685757,
+            "entailment": 0.0011711292900145054,
+            "neutral": 0.9985268115997314
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9991856217384338,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "112",
+            "page_number": 34
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "15",
+      "question": "How does the human digestive system work?",
+      "total_propositions": 1,
+      "actual_supported": 0,
+      "predicted_supported": 0,
+      "propositions": [
+        {
+          "original_component": "Functioning of the human digestive system",
+          "proposition": "The human digestive system breaks down food, absorbs nutrients, and eliminates waste.",
+          "expected_supported": false,
+          "predicted_supported": false,
+          "best_entailment_score": 0.024054519832134247,
+          "best_entailment_evidence": {
+            "rank": 2,
+            "document_id": null,
+            "chunk_id": "31",
+            "page_number": 10
+          },
+          "best_entailment_class_scores": {
+            "contradiction": 0.0023538414388895035,
+            "entailment": 0.024054519832134247,
+            "neutral": 0.973591685295105
+          },
+          "highest_nli_label": "neutral",
+          "highest_nli_score": 0.9991612434387207,
+          "highest_nli_chunk": {
+            "document_id": null,
+            "chunk_id": "25",
+            "page_number": 8
+          }
+        }
+      ]
+    }
+  ]
+}
