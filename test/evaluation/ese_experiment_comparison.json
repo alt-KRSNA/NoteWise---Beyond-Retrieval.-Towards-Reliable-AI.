@@ -1,0 +1,79 @@
+{
+    "Baseline ESE": {
+        "status": "available",
+        "source_file": "ese_baseline_results.json",
+        "metrics": {
+            "true_positive": 4,
+            "true_negative": 8,
+            "false_positive": 1,
+            "false_negative": 3,
+            "precision": 0.8,
+            "recall": 0.5714285714285714,
+            "f1": 0.6666666666666666,
+            "specificity": 0.8888888888888888,
+            "balanced_accuracy": 0.7301587301587301
+        }
+    },
+    "Multi-signal ESE": {
+        "status": "available",
+        "source_file": "ese_multisignal_results.json",
+        "metrics": {
+            "feature": "top1_similarity",
+            "direction": "greater_equal",
+            "threshold": 0.6828954517841339,
+            "true_positive": 7,
+            "true_negative": 7,
+            "false_positive": 2,
+            "false_negative": 0,
+            "precision": 0.7777777777777778,
+            "recall": 1.0,
+            "f1": 0.8750000000000001,
+            "specificity": 0.7777777777777778,
+            "balanced_accuracy": 0.8888888888888888
+        }
+    },
+    "Component coverage": {
+        "status": "available",
+        "source_file": "ese_component_coverage_results.json",
+        "metrics": {
+            "true_positive": 5,
+            "true_negative": 12,
+            "false_positive": 0,
+            "false_negative": 11,
+            "accuracy": 0.6071428571428571,
+            "precision": 1.0,
+            "recall": 0.3125,
+            "f1": 0.47619047619047616
+        }
+    },
+    "Proposition coverage": {
+        "status": "available",
+        "source_file": "ese_proposition_coverage_results.json",
+        "metrics": {
+            "total": 28,
+            "accuracy": 0.6785714285714286,
+            "precision": 1.0,
+            "recall": 0.4375,
+            "f1": 0.6086956521739131,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.71875
+        }
+    },
+    "Sentence-level ESE": {
+        "status": "available",
+        "source_file": "ese_sentence_level_results.json",
+        "metrics": {
+            "true_positive": 11,
+            "true_negative": 8,
+            "false_positive": 4,
+            "false_negative": 5,
+            "total": 28,
+            "accuracy": 0.6786,
+            "precision": 0.7333,
+            "recall": 0.6875,
+            "specificity": 0.6667,
+            "f1_score": 0.7097,
+            "balanced_accuracy": 0.6771
+        }
+    }
+}
