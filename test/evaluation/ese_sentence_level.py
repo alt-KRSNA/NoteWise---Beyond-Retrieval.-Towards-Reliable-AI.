@@ -1,22 +1,20 @@
 
 import json
 import re
+import sys
 import argparse
 from pathlib import Path
-from collections import Counter
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
-import sys
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.generation.evidence_verifier import predict_nli_probabilities
+
 
 EVALUATION_DIR = PROJECT_ROOT / "test" / "evaluation"
 
 ANNOTATIONS_PATH = EVALUATION_DIR / "ese_proposition_annotations.json"
 RETRIEVAL_PATH = EVALUATION_DIR / "evidence_evaluation_results.json"
-
 OUTPUT_PATH = EVALUATION_DIR / "ese_sentence_level_results.json"
 
 THRESHOLD = 0.70
@@ -24,60 +22,73 @@ WINDOW_SIZES = (1, 2, 3)
 
 
 def load_json(path):
+    if not path.exists():
+        raise FileNotFoundError(f"Required file not found: {path}")
+
     with open(path, "r", encoding="utf-8") as file:
         return json.load(file)
 
 
 def save_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+
     with open(path, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=4, ensure_ascii=False)
 
 
 def normalize_text(text):
-    return re.sub(r"\s+", " ", text).strip()
+    return re.sub(r"\s+", " ", str(text)).strip()
 
 
 def split_sentences(text):
-    """
-    Split extracted PDF text into approximate sentences.
-
-    Handles common PDF extraction problems such as bullets,
-    missing spaces and line breaks.
-    """
     text = normalize_text(text)
 
-    # Introduce boundaries around common bullet separators.
-    text = re.sub(
-        r"\s*[•▪◦]\s*",
-        ". ",
-        text
-    )
+    text = re.sub(r"\s*[•▪◦]\s*", ". ", text)
 
-    # Split after sentence-ending punctuation.
-    parts = re.split(
-        r"(?<=[.!?])\s+",
-        text
-    )
+    parts = re.split(r"(?<=[.!?])\s+", text)
 
-    sentences = []
-
-    for part in parts:
-        part = normalize_text(part)
-
-        if len(part) >= 15:
-            sentences.append(part)
-
-    return sentences
+    return [
+        normalize_text(part)
+        for part in parts
+        if len(normalize_text(part)) >= 15
+    ]
 
 
 def get_case_id(case):
     return str(case.get("case_id", case.get("id", "")))
 
 
+def extract_annotation_cases(annotations):
+    if isinstance(annotations, dict):
+        cases = annotations.get("cases")
+
+    elif isinstance(annotations, list):
+        cases = annotations
+
+    else:
+        raise ValueError("Unsupported annotation JSON structure.")
+
+    if not isinstance(cases, list):
+        raise ValueError(
+            "Annotation JSON must contain a list under the 'cases' key."
+        )
+
+    return cases
+
+
 def build_retrieval_lookup(retrieval_data):
+    if not isinstance(retrieval_data, dict):
+        raise ValueError("Retrieval results must be a JSON object.")
+
+    results = retrieval_data.get("results", [])
+
+    if not isinstance(results, list):
+        raise ValueError("Retrieval JSON 'results' must be a list.")
+
     return {
         get_case_id(case): case
-        for case in retrieval_data["results"]
+        for case in results
+        if isinstance(case, dict) and get_case_id(case)
     }
 
 
@@ -94,40 +105,27 @@ def get_chunk_metadata(chunk, rank):
     return {
         "rank": rank,
         "chunk_id": chunk.get("chunk_id"),
-        "page_number": chunk.get(
-            "page_number",
-            chunk.get("page")
-        ),
+        "page_number": chunk.get("page_number", chunk.get("page")),
     }
 
 
 def generate_passages(sentences):
-    """
-    Generate individual sentences and consecutive windows.
-    """
     passages = []
 
     for window_size in WINDOW_SIZES:
-
-        for start in range(
-            len(sentences) - window_size + 1
-        ):
+        for start in range(len(sentences) - window_size + 1):
 
             passage = normalize_text(
-                " ".join(
-                    sentences[start:start + window_size]
-                )
+                " ".join(sentences[start:start + window_size])
             )
 
-            if not passage:
-                continue
-
-            passages.append({
-                "window_size": window_size,
-                "sentence_start": start,
-                "sentence_end": start + window_size - 1,
-                "text": passage,
-            })
+            if passage:
+                passages.append({
+                    "window_size": window_size,
+                    "sentence_start": start,
+                    "sentence_end": start + window_size - 1,
+                    "text": passage,
+                })
 
     return passages
 
@@ -138,6 +136,13 @@ def evaluate_passage(passage, proposition):
         hypothesis=proposition,
     )
 
+    required_labels = {"entailment", "contradiction", "neutral"}
+
+    if not required_labels.issubset(scores):
+        raise ValueError(
+            f"Unexpected NLI output labels: {list(scores.keys())}"
+        )
+
     return {
         "entailment": float(scores["entailment"]),
         "contradiction": float(scores["contradiction"]),
@@ -146,10 +151,6 @@ def evaluate_passage(passage, proposition):
 
 
 def get_prediction(scores):
-    """
-    Conservative classification:
-    entailment or contradiction must exceed threshold.
-    """
     if scores["entailment"] >= THRESHOLD:
         return "supported"
 
@@ -163,19 +164,15 @@ def calculate_metrics(propositions):
     tp = tn = fp = fn = 0
 
     for item in propositions:
-
         actual = item["expected_supported"]
         predicted = item["predicted_supported"]
 
         if actual and predicted:
             tp += 1
-
         elif not actual and not predicted:
             tn += 1
-
         elif not actual and predicted:
             fp += 1
-
         else:
             fn += 1
 
@@ -187,15 +184,11 @@ def calculate_metrics(propositions):
 
     f1 = (
         2 * precision * recall / (precision + recall)
-        if precision + recall
-        else 0
+        if precision + recall else 0
     )
 
     accuracy = (tp + tn) / total if total else 0
-
-    balanced_accuracy = (
-        (recall + specificity) / 2
-    )
+    balanced_accuracy = (recall + specificity) / 2
 
     return {
         "true_positive": tp,
@@ -213,13 +206,11 @@ def calculate_metrics(propositions):
 
 
 def evaluate_dataset():
-
     annotations = load_json(ANNOTATIONS_PATH)
     retrieval_data = load_json(RETRIEVAL_PATH)
 
-    retrieval_lookup = build_retrieval_lookup(
-        retrieval_data
-    )
+    annotation_cases = extract_annotation_cases(annotations)
+    retrieval_lookup = build_retrieval_lookup(retrieval_data)
 
     all_results = []
 
@@ -227,9 +218,16 @@ def evaluate_dataset():
     print("SENTENCE-LEVEL EVIDENCE SUFFICIENCY EVALUATION")
     print("=" * 100)
 
-    for case in annotations:
+    print(f"Annotation cases: {len(annotation_cases)}")
+    print(f"Retrieval cases: {len(retrieval_lookup)}")
+    print(f"Threshold: {THRESHOLD}")
 
-        case_id = str(case["case_id"])
+    for case in annotation_cases:
+        case_id = get_case_id(case)
+
+        if not case_id:
+            print("WARNING: Skipping annotation case without an ID.")
+            continue
 
         retrieval_case = retrieval_lookup.get(case_id)
 
@@ -237,48 +235,31 @@ def evaluate_dataset():
             print(f"WARNING: Retrieval case {case_id} not found.")
             continue
 
-        retrieved_chunks = retrieval_case.get(
-            "retrieved_chunks", []
-        )
+        retrieved_chunks = retrieval_case.get("retrieved_chunks", [])
+        propositions = case.get("propositions", [])
 
         case_results = []
 
         print(f"\nCASE {case_id}")
 
-        for proposition_item in case["propositions"]:
-
+        for proposition_item in propositions:
             proposition = proposition_item["proposition"]
-
-            expected_supported = proposition_item[
-                "expected_supported"
-            ]
+            expected_supported = proposition_item["expected_supported"]
 
             candidates = []
-
             full_chunk_candidates = []
 
-            # Process every retrieved chunk.
-            for rank, chunk in enumerate(
-                retrieved_chunks,
-                start=1
-            ):
-
-                chunk_text = normalize_text(
-                    get_chunk_text(chunk)
-                )
+            for rank, chunk in enumerate(retrieved_chunks, start=1):
+                chunk_text = normalize_text(get_chunk_text(chunk))
 
                 if not chunk_text:
                     continue
 
-                metadata = get_chunk_metadata(
-                    chunk,
-                    rank
-                )
+                metadata = get_chunk_metadata(chunk, rank)
 
-                # Full chunk baseline.
                 full_scores = evaluate_passage(
                     chunk_text,
-                    proposition
+                    proposition,
                 )
 
                 full_chunk_candidates.append({
@@ -287,20 +268,13 @@ def evaluate_dataset():
                     "scores": full_scores,
                 })
 
-                # Sentence-level passages.
-                sentences = split_sentences(
-                    chunk_text
-                )
-
-                passages = generate_passages(
-                    sentences
-                )
+                sentences = split_sentences(chunk_text)
+                passages = generate_passages(sentences)
 
                 for passage in passages:
-
                     scores = evaluate_passage(
                         passage["text"],
-                        proposition
+                        proposition,
                     )
 
                     candidates.append({
@@ -310,29 +284,24 @@ def evaluate_dataset():
                     })
 
             if not candidates:
-                print(
-                    f"  WARNING: No evidence passages for proposition."
-                )
+                print("  WARNING: No sentence-level evidence found.")
                 continue
 
-            # Best individual/window evidence.
             candidates.sort(
-                key=lambda x: x["scores"]["entailment"],
+                key=lambda item: item["scores"]["entailment"],
+                reverse=True,
+            )
+
+            full_chunk_candidates.sort(
+                key=lambda item: item["scores"]["entailment"],
                 reverse=True,
             )
 
             best_sentence = candidates[0]
 
-            # Best full-chunk evidence.
-            full_chunk_candidates.sort(
-                key=lambda x: x["scores"]["entailment"],
-                reverse=True,
-            )
-
             best_chunk = (
                 full_chunk_candidates[0]
-                if full_chunk_candidates
-                else None
+                if full_chunk_candidates else None
             )
 
             sentence_prediction = get_prediction(
@@ -341,8 +310,7 @@ def evaluate_dataset():
 
             chunk_prediction = (
                 get_prediction(best_chunk["scores"])
-                if best_chunk
-                else "not_supported"
+                if best_chunk else "not_supported"
             )
 
             result = {
@@ -351,17 +319,13 @@ def evaluate_dataset():
 
                 "chunk_level": {
                     "predicted_status": chunk_prediction,
-                    "predicted_supported": (
-                        chunk_prediction == "supported"
-                    ),
+                    "predicted_supported": chunk_prediction == "supported",
                     "best_evidence": best_chunk,
                 },
 
                 "sentence_level": {
                     "predicted_status": sentence_prediction,
-                    "predicted_supported": (
-                        sentence_prediction == "supported"
-                    ),
+                    "predicted_supported": sentence_prediction == "supported",
                     "best_evidence": best_sentence,
                 },
 
@@ -383,20 +347,21 @@ def evaluate_dataset():
             "propositions": case_results,
         })
 
-    # Flatten proposition results.
     flat_results = [
         proposition
         for case in all_results
         for proposition in case["propositions"]
     ]
 
-    # Metrics.
+    if not flat_results:
+        raise RuntimeError(
+            "No propositions were evaluated. Check case IDs and input files."
+        )
+
     chunk_metrics = calculate_metrics([
         {
             "expected_supported": item["expected_supported"],
-            "predicted_supported": item["chunk_level"][
-                "predicted_supported"
-            ],
+            "predicted_supported": item["chunk_level"]["predicted_supported"],
         }
         for item in flat_results
     ])
@@ -404,22 +369,17 @@ def evaluate_dataset():
     sentence_metrics = calculate_metrics([
         {
             "expected_supported": item["expected_supported"],
-            "predicted_supported": item["sentence_level"][
-                "predicted_supported"
-            ],
+            "predicted_supported": item["sentence_level"]["predicted_supported"],
         }
         for item in flat_results
     ])
 
-    # Window-size analysis.
     window_metrics = {}
 
     for window_size in WINDOW_SIZES:
-
         window_items = []
 
         for item in flat_results:
-
             candidates = [
                 candidate
                 for candidate in item["top_3_sentence_candidates"]
@@ -431,23 +391,17 @@ def evaluate_dataset():
 
             best = max(
                 candidates,
-                key=lambda x: x["scores"]["entailment"]
+                key=lambda candidate: candidate["scores"]["entailment"],
             )
 
-            prediction = get_prediction(
-                best["scores"]
-            )
+            prediction = get_prediction(best["scores"])
 
             window_items.append({
                 "expected_supported": item["expected_supported"],
-                "predicted_supported": (
-                    prediction == "supported"
-                ),
+                "predicted_supported": prediction == "supported",
             })
 
-        window_metrics[str(window_size)] = (
-            calculate_metrics(window_items)
-        )
+        window_metrics[str(window_size)] = calculate_metrics(window_items)
 
     output = {
         "experiment": "sentence_level_evidence_sufficiency",
@@ -455,11 +409,9 @@ def evaluate_dataset():
         "window_sizes": list(WINDOW_SIZES),
         "evaluation_cases": len(all_results),
         "total_propositions": len(flat_results),
-
         "chunk_level_metrics": chunk_metrics,
         "sentence_level_metrics": sentence_metrics,
         "window_size_metrics": window_metrics,
-
         "cases": all_results,
     }
 
@@ -485,7 +437,6 @@ def evaluate_dataset():
 
 
 if __name__ == "__main__":
-
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
