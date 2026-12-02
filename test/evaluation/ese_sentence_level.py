@@ -1,8 +1,8 @@
 
+import argparse
 import json
 import re
 import sys
-import argparse
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -21,9 +21,13 @@ THRESHOLD = 0.70
 WINDOW_SIZES = (1, 2, 3)
 
 
+# ---------------------------------------------------------
+# FILE UTILITIES
+# ---------------------------------------------------------
+
 def load_json(path):
     if not path.exists():
-        raise FileNotFoundError(f"Required file not found: {path}")
+        raise FileNotFoundError(f"File not found: {path}")
 
     with open(path, "r", encoding="utf-8") as file:
         return json.load(file)
@@ -36,22 +40,12 @@ def save_json(path, data):
         json.dump(data, file, indent=4, ensure_ascii=False)
 
 
+# ---------------------------------------------------------
+# DATA NORMALIZATION
+# ---------------------------------------------------------
+
 def normalize_text(text):
     return re.sub(r"\s+", " ", str(text)).strip()
-
-
-def split_sentences(text):
-    text = normalize_text(text)
-
-    text = re.sub(r"\s*[•▪◦]\s*", ". ", text)
-
-    parts = re.split(r"(?<=[.!?])\s+", text)
-
-    return [
-        normalize_text(part)
-        for part in parts
-        if len(normalize_text(part)) >= 15
-    ]
 
 
 def get_case_id(case):
@@ -59,31 +53,43 @@ def get_case_id(case):
 
 
 def extract_annotation_cases(annotations):
-    if isinstance(annotations, dict):
-        cases = annotations.get("cases")
+    if not isinstance(annotations, dict):
+        raise ValueError("Annotation JSON must be a dictionary.")
 
-    elif isinstance(annotations, list):
-        cases = annotations
+    cases = annotations.get("cases")
 
-    else:
-        raise ValueError("Unsupported annotation JSON structure.")
+    if isinstance(cases, dict):
+        normalized_cases = []
 
-    if not isinstance(cases, list):
-        raise ValueError(
-            "Annotation JSON must contain a list under the 'cases' key."
-        )
+        for case_id, case_data in cases.items():
+            if not isinstance(case_data, dict):
+                raise ValueError(
+                    f"Invalid annotation case: {case_id}"
+                )
 
-    return cases
+            normalized_cases.append({
+                **case_data,
+                "case_id": str(case_id),
+            })
+
+        return normalized_cases
+
+    if isinstance(cases, list):
+        return cases
+
+    raise ValueError(
+        "'cases' must contain a dictionary or a list."
+    )
 
 
 def build_retrieval_lookup(retrieval_data):
     if not isinstance(retrieval_data, dict):
-        raise ValueError("Retrieval results must be a JSON object.")
+        raise ValueError("Retrieval JSON must be a dictionary.")
 
     results = retrieval_data.get("results", [])
 
     if not isinstance(results, list):
-        raise ValueError("Retrieval JSON 'results' must be a list.")
+        raise ValueError("'results' must be a list.")
 
     return {
         get_case_id(case): case
@@ -105,8 +111,30 @@ def get_chunk_metadata(chunk, rank):
     return {
         "rank": rank,
         "chunk_id": chunk.get("chunk_id"),
-        "page_number": chunk.get("page_number", chunk.get("page")),
+        "page_number": chunk.get(
+            "page_number",
+            chunk.get("page"),
+        ),
     }
+
+
+# ---------------------------------------------------------
+# SENTENCE AND WINDOW GENERATION
+# ---------------------------------------------------------
+
+def split_sentences(text):
+    text = normalize_text(text)
+
+    # Handle common PDF bullet characters.
+    text = re.sub(r"\s*[•▪◦]\s*", ". ", text)
+
+    parts = re.split(r"(?<=[.!?])\s+", text)
+
+    return [
+        normalize_text(part)
+        for part in parts
+        if len(normalize_text(part)) >= 15
+    ]
 
 
 def generate_passages(sentences):
@@ -116,19 +144,27 @@ def generate_passages(sentences):
         for start in range(len(sentences) - window_size + 1):
 
             passage = normalize_text(
-                " ".join(sentences[start:start + window_size])
+                " ".join(
+                    sentences[start:start + window_size]
+                )
             )
 
-            if passage:
-                passages.append({
-                    "window_size": window_size,
-                    "sentence_start": start,
-                    "sentence_end": start + window_size - 1,
-                    "text": passage,
-                })
+            if not passage:
+                continue
+
+            passages.append({
+                "window_size": window_size,
+                "sentence_start": start,
+                "sentence_end": start + window_size - 1,
+                "text": passage,
+            })
 
     return passages
 
+
+# ---------------------------------------------------------
+# NLI EVALUATION
+# ---------------------------------------------------------
 
 def evaluate_passage(passage, proposition):
     scores = predict_nli_probabilities(
@@ -136,11 +172,15 @@ def evaluate_passage(passage, proposition):
         hypothesis=proposition,
     )
 
-    required_labels = {"entailment", "contradiction", "neutral"}
+    required_labels = {
+        "entailment",
+        "contradiction",
+        "neutral",
+    }
 
     if not required_labels.issubset(scores):
         raise ValueError(
-            f"Unexpected NLI output labels: {list(scores.keys())}"
+            f"Unexpected NLI labels: {list(scores.keys())}"
         )
 
     return {
@@ -160,10 +200,14 @@ def get_prediction(scores):
     return "not_supported"
 
 
-def calculate_metrics(propositions):
+# ---------------------------------------------------------
+# METRICS
+# ---------------------------------------------------------
+
+def calculate_metrics(items):
     tp = tn = fp = fn = 0
 
-    for item in propositions:
+    for item in items:
         actual = item["expected_supported"]
         predicted = item["predicted_supported"]
 
@@ -188,7 +232,10 @@ def calculate_metrics(propositions):
     )
 
     accuracy = (tp + tn) / total if total else 0
-    balanced_accuracy = (recall + specificity) / 2
+
+    balanced_accuracy = (
+        (recall + specificity) / 2
+    )
 
     return {
         "true_positive": tp,
@@ -204,6 +251,151 @@ def calculate_metrics(propositions):
         "balanced_accuracy": round(balanced_accuracy, 4),
     }
 
+
+# ---------------------------------------------------------
+# PROPOSITION EVALUATION
+# ---------------------------------------------------------
+
+def evaluate_proposition(proposition_item, retrieved_chunks):
+    proposition = proposition_item["proposition"]
+    expected_supported = proposition_item["expected_supported"]
+
+    if not isinstance(expected_supported, bool):
+        raise ValueError(
+            "expected_supported must be a boolean."
+        )
+
+    full_chunk_candidates = []
+    sentence_candidates = []
+
+    for rank, chunk in enumerate(retrieved_chunks, start=1):
+        chunk_text = normalize_text(get_chunk_text(chunk))
+
+        if not chunk_text:
+            continue
+
+        metadata = get_chunk_metadata(chunk, rank)
+
+        # Full-chunk NLI evaluation.
+        full_scores = evaluate_passage(
+            chunk_text,
+            proposition,
+        )
+
+        full_chunk_candidates.append({
+            **metadata,
+            "text": chunk_text,
+            "scores": full_scores,
+        })
+
+        # Sentence and multi-sentence evaluation.
+        sentences = split_sentences(chunk_text)
+        passages = generate_passages(sentences)
+
+        for passage in passages:
+            scores = evaluate_passage(
+                passage["text"],
+                proposition,
+            )
+
+            sentence_candidates.append({
+                **metadata,
+                **passage,
+                "scores": scores,
+            })
+
+    # Best full-chunk evidence.
+    full_chunk_candidates.sort(
+        key=lambda item: item["scores"]["entailment"],
+        reverse=True,
+    )
+
+    best_chunk = (
+        full_chunk_candidates[0]
+        if full_chunk_candidates else None
+    )
+
+    chunk_prediction = (
+        get_prediction(best_chunk["scores"])
+        if best_chunk else "not_supported"
+    )
+
+    # Best sentence/window evidence overall.
+    sentence_candidates.sort(
+        key=lambda item: item["scores"]["entailment"],
+        reverse=True,
+    )
+
+    best_sentence = (
+        sentence_candidates[0]
+        if sentence_candidates else None
+    )
+
+    sentence_prediction = (
+        get_prediction(best_sentence["scores"])
+        if best_sentence else "not_supported"
+    )
+
+    # IMPORTANT:
+    # Calculate the best candidate separately for each window size.
+    # Do not filter the top-three overall candidates.
+
+    window_results = {}
+
+    for window_size in WINDOW_SIZES:
+        matching_candidates = [
+            candidate
+            for candidate in sentence_candidates
+            if candidate["window_size"] == window_size
+        ]
+
+        best = (
+            max(
+                matching_candidates,
+                key=lambda item: item["scores"]["entailment"],
+            )
+            if matching_candidates else None
+        )
+
+        prediction = (
+            get_prediction(best["scores"])
+            if best else "not_supported"
+        )
+
+        window_results[str(window_size)] = {
+            "predicted_status": prediction,
+            "predicted_supported": prediction == "supported",
+            "best_evidence": best,
+            "candidate_count": len(matching_candidates),
+        }
+
+    return {
+        "proposition": proposition,
+        "expected_supported": expected_supported,
+
+        "chunk_level": {
+            "predicted_status": chunk_prediction,
+            "predicted_supported": chunk_prediction == "supported",
+            "best_evidence": best_chunk,
+        },
+
+        "sentence_level": {
+            "predicted_status": sentence_prediction,
+            "predicted_supported": sentence_prediction == "supported",
+            "best_evidence": best_sentence,
+        },
+
+        "window_results": window_results,
+
+        "top_3_sentence_candidates": sentence_candidates[:3],
+
+        "candidate_count": len(sentence_candidates),
+    }
+
+
+# ---------------------------------------------------------
+# MAIN EVALUATION
+# ---------------------------------------------------------
 
 def evaluate_dataset():
     annotations = load_json(ANNOTATIONS_PATH)
@@ -226,7 +418,7 @@ def evaluate_dataset():
         case_id = get_case_id(case)
 
         if not case_id:
-            print("WARNING: Skipping annotation case without an ID.")
+            print("WARNING: Case without ID skipped.")
             continue
 
         retrieval_case = retrieval_lookup.get(case_id)
@@ -235,115 +427,41 @@ def evaluate_dataset():
             print(f"WARNING: Retrieval case {case_id} not found.")
             continue
 
-        retrieved_chunks = retrieval_case.get("retrieved_chunks", [])
-        propositions = case.get("propositions", [])
+        retrieved_chunks = retrieval_case.get(
+            "retrieved_chunks", []
+        )
 
         case_results = []
 
         print(f"\nCASE {case_id}")
 
-        for proposition_item in propositions:
-            proposition = proposition_item["proposition"]
-            expected_supported = proposition_item["expected_supported"]
-
-            candidates = []
-            full_chunk_candidates = []
-
-            for rank, chunk in enumerate(retrieved_chunks, start=1):
-                chunk_text = normalize_text(get_chunk_text(chunk))
-
-                if not chunk_text:
-                    continue
-
-                metadata = get_chunk_metadata(chunk, rank)
-
-                full_scores = evaluate_passage(
-                    chunk_text,
-                    proposition,
-                )
-
-                full_chunk_candidates.append({
-                    **metadata,
-                    "text": chunk_text,
-                    "scores": full_scores,
-                })
-
-                sentences = split_sentences(chunk_text)
-                passages = generate_passages(sentences)
-
-                for passage in passages:
-                    scores = evaluate_passage(
-                        passage["text"],
-                        proposition,
-                    )
-
-                    candidates.append({
-                        **metadata,
-                        **passage,
-                        "scores": scores,
-                    })
-
-            if not candidates:
-                print("  WARNING: No sentence-level evidence found.")
-                continue
-
-            candidates.sort(
-                key=lambda item: item["scores"]["entailment"],
-                reverse=True,
+        for proposition_item in case.get("propositions", []):
+            result = evaluate_proposition(
+                proposition_item,
+                retrieved_chunks,
             )
-
-            full_chunk_candidates.sort(
-                key=lambda item: item["scores"]["entailment"],
-                reverse=True,
-            )
-
-            best_sentence = candidates[0]
-
-            best_chunk = (
-                full_chunk_candidates[0]
-                if full_chunk_candidates else None
-            )
-
-            sentence_prediction = get_prediction(
-                best_sentence["scores"]
-            )
-
-            chunk_prediction = (
-                get_prediction(best_chunk["scores"])
-                if best_chunk else "not_supported"
-            )
-
-            result = {
-                "proposition": proposition,
-                "expected_supported": expected_supported,
-
-                "chunk_level": {
-                    "predicted_status": chunk_prediction,
-                    "predicted_supported": chunk_prediction == "supported",
-                    "best_evidence": best_chunk,
-                },
-
-                "sentence_level": {
-                    "predicted_status": sentence_prediction,
-                    "predicted_supported": sentence_prediction == "supported",
-                    "best_evidence": best_sentence,
-                },
-
-                "top_3_sentence_candidates": candidates[:3],
-            }
 
             case_results.append(result)
 
+            sentence_level = result["sentence_level"]
+
+            best_evidence = sentence_level["best_evidence"]
+
+            best_score = (
+                best_evidence["scores"]["entailment"]
+                if best_evidence else 0.0
+            )
+
             print(
-                f"  Expected: {expected_supported} | "
-                f"Chunk: {chunk_prediction} | "
-                f"Sentence: {sentence_prediction} | "
-                f"Best entailment: "
-                f"{best_sentence['scores']['entailment']:.4f}"
+                f"  Expected: {result['expected_supported']} | "
+                f"Chunk: {result['chunk_level']['predicted_status']} | "
+                f"Sentence: {sentence_level['predicted_status']} | "
+                f"Best entailment: {best_score:.4f}"
             )
 
         all_results.append({
             "case_id": case_id,
+            "question": case.get("question", ""),
             "propositions": case_results,
         })
 
@@ -354,54 +472,49 @@ def evaluate_dataset():
     ]
 
     if not flat_results:
-        raise RuntimeError(
-            "No propositions were evaluated. Check case IDs and input files."
-        )
+        raise RuntimeError("No propositions were evaluated.")
 
+    # Chunk-level metrics.
     chunk_metrics = calculate_metrics([
         {
             "expected_supported": item["expected_supported"],
-            "predicted_supported": item["chunk_level"]["predicted_supported"],
+            "predicted_supported": item["chunk_level"][
+                "predicted_supported"
+            ],
         }
         for item in flat_results
     ])
 
+    # Sentence-level metrics.
     sentence_metrics = calculate_metrics([
         {
             "expected_supported": item["expected_supported"],
-            "predicted_supported": item["sentence_level"]["predicted_supported"],
+            "predicted_supported": item["sentence_level"][
+                "predicted_supported"
+            ],
         }
         for item in flat_results
     ])
 
+    # Independent window-size metrics.
     window_metrics = {}
 
     for window_size in WINDOW_SIZES:
         window_items = []
 
         for item in flat_results:
-            candidates = [
-                candidate
-                for candidate in item["top_3_sentence_candidates"]
-                if candidate["window_size"] == window_size
-            ]
-
-            if not candidates:
-                continue
-
-            best = max(
-                candidates,
-                key=lambda candidate: candidate["scores"]["entailment"],
-            )
-
-            prediction = get_prediction(best["scores"])
+            window_result = item["window_results"][str(window_size)]
 
             window_items.append({
                 "expected_supported": item["expected_supported"],
-                "predicted_supported": prediction == "supported",
+                "predicted_supported": window_result[
+                    "predicted_supported"
+                ],
             })
 
-        window_metrics[str(window_size)] = calculate_metrics(window_items)
+        window_metrics[str(window_size)] = calculate_metrics(
+            window_items
+        )
 
     output = {
         "experiment": "sentence_level_evidence_sufficiency",
@@ -409,9 +522,22 @@ def evaluate_dataset():
         "window_sizes": list(WINDOW_SIZES),
         "evaluation_cases": len(all_results),
         "total_propositions": len(flat_results),
+
+        "methodology": {
+            "chunk_level": "Maximum entailment across retrieved full chunks.",
+            "sentence_level": "Maximum entailment across all generated sentence windows.",
+            "window_level": "Maximum entailment independently calculated for each window size.",
+            "classification_threshold": THRESHOLD,
+            "warning": (
+                "Maximum entailment is an experimental retrieval signal. "
+                "A high score does not independently establish semantic relevance."
+            ),
+        },
+
         "chunk_level_metrics": chunk_metrics,
         "sentence_level_metrics": sentence_metrics,
         "window_size_metrics": window_metrics,
+
         "cases": all_results,
     }
 
@@ -443,7 +569,7 @@ if __name__ == "__main__":
         "--threshold",
         type=float,
         default=THRESHOLD,
-        help="NLI classification threshold",
+        help="NLI classification threshold.",
     )
 
     args = parser.parse_args()
