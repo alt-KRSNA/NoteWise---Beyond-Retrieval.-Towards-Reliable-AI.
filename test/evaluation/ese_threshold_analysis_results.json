@@ -1,0 +1,644 @@
+{
+    "experiment": "ese_threshold_sensitivity_analysis",
+    "source": "ese_sentence_level_results.json",
+    "thresholds": [
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9
+    ],
+    "results": {
+        "0.5": {
+            "chunk_level": {
+                "tp": 7,
+                "tn": 12,
+                "fp": 0,
+                "fn": 9,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 1.0,
+                "recall": 0.4375,
+                "specificity": 1.0,
+                "f1_score": 0.6087,
+                "balanced_accuracy": 0.7188
+            },
+            "sentence_level": {
+                "tp": 12,
+                "tn": 7,
+                "fp": 5,
+                "fn": 4,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 0.7059,
+                "recall": 0.75,
+                "specificity": 0.5833,
+                "f1_score": 0.7273,
+                "balanced_accuracy": 0.6667
+            },
+            "window_sizes": {
+                "1": {
+                    "tp": 12,
+                    "tn": 7,
+                    "fp": 5,
+                    "fn": 4,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7059,
+                    "recall": 0.75,
+                    "specificity": 0.5833,
+                    "f1_score": 0.7273,
+                    "balanced_accuracy": 0.6667
+                },
+                "2": {
+                    "tp": 11,
+                    "tn": 10,
+                    "fp": 2,
+                    "fn": 5,
+                    "total": 28,
+                    "accuracy": 0.75,
+                    "precision": 0.8462,
+                    "recall": 0.6875,
+                    "specificity": 0.8333,
+                    "f1_score": 0.7586,
+                    "balanced_accuracy": 0.7604
+                },
+                "3": {
+                    "tp": 10,
+                    "tn": 9,
+                    "fp": 3,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7692,
+                    "recall": 0.625,
+                    "specificity": 0.75,
+                    "f1_score": 0.6897,
+                    "balanced_accuracy": 0.6875
+                }
+            }
+        },
+        "0.55": {
+            "chunk_level": {
+                "tp": 7,
+                "tn": 12,
+                "fp": 0,
+                "fn": 9,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 1.0,
+                "recall": 0.4375,
+                "specificity": 1.0,
+                "f1_score": 0.6087,
+                "balanced_accuracy": 0.7188
+            },
+            "sentence_level": {
+                "tp": 11,
+                "tn": 8,
+                "fp": 4,
+                "fn": 5,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 0.7333,
+                "recall": 0.6875,
+                "specificity": 0.6667,
+                "f1_score": 0.7097,
+                "balanced_accuracy": 0.6771
+            },
+            "window_sizes": {
+                "1": {
+                    "tp": 11,
+                    "tn": 8,
+                    "fp": 4,
+                    "fn": 5,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7333,
+                    "recall": 0.6875,
+                    "specificity": 0.6667,
+                    "f1_score": 0.7097,
+                    "balanced_accuracy": 0.6771
+                },
+                "2": {
+                    "tp": 11,
+                    "tn": 10,
+                    "fp": 2,
+                    "fn": 5,
+                    "total": 28,
+                    "accuracy": 0.75,
+                    "precision": 0.8462,
+                    "recall": 0.6875,
+                    "specificity": 0.8333,
+                    "f1_score": 0.7586,
+                    "balanced_accuracy": 0.7604
+                },
+                "3": {
+                    "tp": 10,
+                    "tn": 9,
+                    "fp": 3,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7692,
+                    "recall": 0.625,
+                    "specificity": 0.75,
+                    "f1_score": 0.6897,
+                    "balanced_accuracy": 0.6875
+                }
+            }
+        },
+        "0.6": {
+            "chunk_level": {
+                "tp": 7,
+                "tn": 12,
+                "fp": 0,
+                "fn": 9,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 1.0,
+                "recall": 0.4375,
+                "specificity": 1.0,
+                "f1_score": 0.6087,
+                "balanced_accuracy": 0.7188
+            },
+            "sentence_level": {
+                "tp": 11,
+                "tn": 8,
+                "fp": 4,
+                "fn": 5,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 0.7333,
+                "recall": 0.6875,
+                "specificity": 0.6667,
+                "f1_score": 0.7097,
+                "balanced_accuracy": 0.6771
+            },
+            "window_sizes": {
+                "1": {
+                    "tp": 11,
+                    "tn": 8,
+                    "fp": 4,
+                    "fn": 5,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7333,
+                    "recall": 0.6875,
+                    "specificity": 0.6667,
+                    "f1_score": 0.7097,
+                    "balanced_accuracy": 0.6771
+                },
+                "2": {
+                    "tp": 11,
+                    "tn": 10,
+                    "fp": 2,
+                    "fn": 5,
+                    "total": 28,
+                    "accuracy": 0.75,
+                    "precision": 0.8462,
+                    "recall": 0.6875,
+                    "specificity": 0.8333,
+                    "f1_score": 0.7586,
+                    "balanced_accuracy": 0.7604
+                },
+                "3": {
+                    "tp": 10,
+                    "tn": 9,
+                    "fp": 3,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7692,
+                    "recall": 0.625,
+                    "specificity": 0.75,
+                    "f1_score": 0.6897,
+                    "balanced_accuracy": 0.6875
+                }
+            }
+        },
+        "0.65": {
+            "chunk_level": {
+                "tp": 7,
+                "tn": 12,
+                "fp": 0,
+                "fn": 9,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 1.0,
+                "recall": 0.4375,
+                "specificity": 1.0,
+                "f1_score": 0.6087,
+                "balanced_accuracy": 0.7188
+            },
+            "sentence_level": {
+                "tp": 11,
+                "tn": 8,
+                "fp": 4,
+                "fn": 5,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 0.7333,
+                "recall": 0.6875,
+                "specificity": 0.6667,
+                "f1_score": 0.7097,
+                "balanced_accuracy": 0.6771
+            },
+            "window_sizes": {
+                "1": {
+                    "tp": 10,
+                    "tn": 8,
+                    "fp": 4,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6429,
+                    "precision": 0.7143,
+                    "recall": 0.625,
+                    "specificity": 0.6667,
+                    "f1_score": 0.6667,
+                    "balanced_accuracy": 0.6458
+                },
+                "2": {
+                    "tp": 11,
+                    "tn": 10,
+                    "fp": 2,
+                    "fn": 5,
+                    "total": 28,
+                    "accuracy": 0.75,
+                    "precision": 0.8462,
+                    "recall": 0.6875,
+                    "specificity": 0.8333,
+                    "f1_score": 0.7586,
+                    "balanced_accuracy": 0.7604
+                },
+                "3": {
+                    "tp": 10,
+                    "tn": 9,
+                    "fp": 3,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7692,
+                    "recall": 0.625,
+                    "specificity": 0.75,
+                    "f1_score": 0.6897,
+                    "balanced_accuracy": 0.6875
+                }
+            }
+        },
+        "0.7": {
+            "chunk_level": {
+                "tp": 7,
+                "tn": 12,
+                "fp": 0,
+                "fn": 9,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 1.0,
+                "recall": 0.4375,
+                "specificity": 1.0,
+                "f1_score": 0.6087,
+                "balanced_accuracy": 0.7188
+            },
+            "sentence_level": {
+                "tp": 11,
+                "tn": 8,
+                "fp": 4,
+                "fn": 5,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 0.7333,
+                "recall": 0.6875,
+                "specificity": 0.6667,
+                "f1_score": 0.7097,
+                "balanced_accuracy": 0.6771
+            },
+            "window_sizes": {
+                "1": {
+                    "tp": 10,
+                    "tn": 8,
+                    "fp": 4,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6429,
+                    "precision": 0.7143,
+                    "recall": 0.625,
+                    "specificity": 0.6667,
+                    "f1_score": 0.6667,
+                    "balanced_accuracy": 0.6458
+                },
+                "2": {
+                    "tp": 11,
+                    "tn": 10,
+                    "fp": 2,
+                    "fn": 5,
+                    "total": 28,
+                    "accuracy": 0.75,
+                    "precision": 0.8462,
+                    "recall": 0.6875,
+                    "specificity": 0.8333,
+                    "f1_score": 0.7586,
+                    "balanced_accuracy": 0.7604
+                },
+                "3": {
+                    "tp": 10,
+                    "tn": 9,
+                    "fp": 3,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7692,
+                    "recall": 0.625,
+                    "specificity": 0.75,
+                    "f1_score": 0.6897,
+                    "balanced_accuracy": 0.6875
+                }
+            }
+        },
+        "0.75": {
+            "chunk_level": {
+                "tp": 7,
+                "tn": 12,
+                "fp": 0,
+                "fn": 9,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 1.0,
+                "recall": 0.4375,
+                "specificity": 1.0,
+                "f1_score": 0.6087,
+                "balanced_accuracy": 0.7188
+            },
+            "sentence_level": {
+                "tp": 11,
+                "tn": 8,
+                "fp": 4,
+                "fn": 5,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 0.7333,
+                "recall": 0.6875,
+                "specificity": 0.6667,
+                "f1_score": 0.7097,
+                "balanced_accuracy": 0.6771
+            },
+            "window_sizes": {
+                "1": {
+                    "tp": 10,
+                    "tn": 9,
+                    "fp": 3,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7692,
+                    "recall": 0.625,
+                    "specificity": 0.75,
+                    "f1_score": 0.6897,
+                    "balanced_accuracy": 0.6875
+                },
+                "2": {
+                    "tp": 11,
+                    "tn": 10,
+                    "fp": 2,
+                    "fn": 5,
+                    "total": 28,
+                    "accuracy": 0.75,
+                    "precision": 0.8462,
+                    "recall": 0.6875,
+                    "specificity": 0.8333,
+                    "f1_score": 0.7586,
+                    "balanced_accuracy": 0.7604
+                },
+                "3": {
+                    "tp": 10,
+                    "tn": 9,
+                    "fp": 3,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7692,
+                    "recall": 0.625,
+                    "specificity": 0.75,
+                    "f1_score": 0.6897,
+                    "balanced_accuracy": 0.6875
+                }
+            }
+        },
+        "0.8": {
+            "chunk_level": {
+                "tp": 7,
+                "tn": 12,
+                "fp": 0,
+                "fn": 9,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 1.0,
+                "recall": 0.4375,
+                "specificity": 1.0,
+                "f1_score": 0.6087,
+                "balanced_accuracy": 0.7188
+            },
+            "sentence_level": {
+                "tp": 11,
+                "tn": 8,
+                "fp": 4,
+                "fn": 5,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 0.7333,
+                "recall": 0.6875,
+                "specificity": 0.6667,
+                "f1_score": 0.7097,
+                "balanced_accuracy": 0.6771
+            },
+            "window_sizes": {
+                "1": {
+                    "tp": 10,
+                    "tn": 9,
+                    "fp": 3,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7692,
+                    "recall": 0.625,
+                    "specificity": 0.75,
+                    "f1_score": 0.6897,
+                    "balanced_accuracy": 0.6875
+                },
+                "2": {
+                    "tp": 10,
+                    "tn": 10,
+                    "fp": 2,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.7143,
+                    "precision": 0.8333,
+                    "recall": 0.625,
+                    "specificity": 0.8333,
+                    "f1_score": 0.7143,
+                    "balanced_accuracy": 0.7292
+                },
+                "3": {
+                    "tp": 10,
+                    "tn": 9,
+                    "fp": 3,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7692,
+                    "recall": 0.625,
+                    "specificity": 0.75,
+                    "f1_score": 0.6897,
+                    "balanced_accuracy": 0.6875
+                }
+            }
+        },
+        "0.85": {
+            "chunk_level": {
+                "tp": 7,
+                "tn": 12,
+                "fp": 0,
+                "fn": 9,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 1.0,
+                "recall": 0.4375,
+                "specificity": 1.0,
+                "f1_score": 0.6087,
+                "balanced_accuracy": 0.7188
+            },
+            "sentence_level": {
+                "tp": 11,
+                "tn": 8,
+                "fp": 4,
+                "fn": 5,
+                "total": 28,
+                "accuracy": 0.6786,
+                "precision": 0.7333,
+                "recall": 0.6875,
+                "specificity": 0.6667,
+                "f1_score": 0.7097,
+                "balanced_accuracy": 0.6771
+            },
+            "window_sizes": {
+                "1": {
+                    "tp": 10,
+                    "tn": 9,
+                    "fp": 3,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7692,
+                    "recall": 0.625,
+                    "specificity": 0.75,
+                    "f1_score": 0.6897,
+                    "balanced_accuracy": 0.6875
+                },
+                "2": {
+                    "tp": 10,
+                    "tn": 10,
+                    "fp": 2,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.7143,
+                    "precision": 0.8333,
+                    "recall": 0.625,
+                    "specificity": 0.8333,
+                    "f1_score": 0.7143,
+                    "balanced_accuracy": 0.7292
+                },
+                "3": {
+                    "tp": 10,
+                    "tn": 9,
+                    "fp": 3,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7692,
+                    "recall": 0.625,
+                    "specificity": 0.75,
+                    "f1_score": 0.6897,
+                    "balanced_accuracy": 0.6875
+                }
+            }
+        },
+        "0.9": {
+            "chunk_level": {
+                "tp": 4,
+                "tn": 12,
+                "fp": 0,
+                "fn": 12,
+                "total": 28,
+                "accuracy": 0.5714,
+                "precision": 1.0,
+                "recall": 0.25,
+                "specificity": 1.0,
+                "f1_score": 0.4,
+                "balanced_accuracy": 0.625
+            },
+            "sentence_level": {
+                "tp": 11,
+                "tn": 9,
+                "fp": 3,
+                "fn": 5,
+                "total": 28,
+                "accuracy": 0.7143,
+                "precision": 0.7857,
+                "recall": 0.6875,
+                "specificity": 0.75,
+                "f1_score": 0.7333,
+                "balanced_accuracy": 0.7188
+            },
+            "window_sizes": {
+                "1": {
+                    "tp": 10,
+                    "tn": 9,
+                    "fp": 3,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.6786,
+                    "precision": 0.7692,
+                    "recall": 0.625,
+                    "specificity": 0.75,
+                    "f1_score": 0.6897,
+                    "balanced_accuracy": 0.6875
+                },
+                "2": {
+                    "tp": 10,
+                    "tn": 10,
+                    "fp": 2,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.7143,
+                    "precision": 0.8333,
+                    "recall": 0.625,
+                    "specificity": 0.8333,
+                    "f1_score": 0.7143,
+                    "balanced_accuracy": 0.7292
+                },
+                "3": {
+                    "tp": 10,
+                    "tn": 10,
+                    "fp": 2,
+                    "fn": 6,
+                    "total": 28,
+                    "accuracy": 0.7143,
+                    "precision": 0.8333,
+                    "recall": 0.625,
+                    "specificity": 0.8333,
+                    "f1_score": 0.7143,
+                    "balanced_accuracy": 0.7292
+                }
+            }
+        }
+    },
+    "limitations": [
+        "Thresholds are evaluated on the same annotated dataset.",
+        "The results are exploratory, not independent validation.",
+        "Only the saved maximum entailment score per evidence level is reused.",
+        "No new NLI inference is performed."
+    ]
+}
