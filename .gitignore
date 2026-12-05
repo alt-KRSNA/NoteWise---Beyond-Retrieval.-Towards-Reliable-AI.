@@ -51,3 +51,5 @@ test/inspect_evidence_verifier.py
 # Temporarily ignored test files
 test/test_generator.py
 test/test_model.py
+
+test/evaluation/ese_relevance_annotation_workbook.csv
