@@ -49,8 +49,8 @@
         "contradiction": 0.00011883001570822671,
         "neutral": 0.9966872334480286
       },
-      "relevance_label": null,
-      "annotation_reason": ""
+      "relevance_label": "relevant",
+      "annotation_reason": "good"
     },
     {
       "annotation_id": "CASE_1_PROP_1_sentence_level",
